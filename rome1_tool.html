@@ -1,0 +1,4036 @@
+<!DOCTYPE html>
+<html lang="de-CH" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROME1 Offline-Werkzeugkasten (ZHAW)</title>
+<style>
+  :root {
+    --bg: #f4f6f9;
+    --bg-grid: rgba(15, 23, 42, 0.045);
+    --surface: #ffffff;
+    --surface-2: #f8fafc;
+    --surface-3: #eef2f6;
+    --border: #d8e0ea;
+    --border-strong: #b6c3d4;
+    --text: #0f172a;
+    --text-muted: #475569;
+    --text-soft: #64748b;
+    --accent: #0f5c8c;
+    --accent-hover: #0b466b;
+    --accent-soft: #e6f2f9;
+    --accent-2: #0f766e;
+    --accent-2-soft: #e6f6f4;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --warn-border: #f59e0b;
+    --err: #b91c1c;
+    --err-bg: #fee2e2;
+    --err-border: #ef4444;
+    --ok: #15803d;
+    --ok-bg: #dcfce7;
+    --ok-border: #22c55e;
+    --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+    --shadow-md: 0 6px 20px rgba(15, 23, 42, 0.08);
+    --radius: 12px;
+    --radius-sm: 8px;
+    --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    --font-mono: "Cascadia Mono", "Consolas", "SFMono-Regular", Menlo, Monaco, monospace;
+    --axis-x: #dc2626;
+    --axis-y: #16a34a;
+    --axis-z: #2563eb;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0b1120;
+    --bg-grid: rgba(148, 163, 184, 0.06);
+    --surface: #111827;
+    --surface-2: #172033;
+    --surface-3: #1f2a40;
+    --border: #2a3750;
+    --border-strong: #3e5070;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --text-soft: #7b8ba3;
+    --accent: #38bdf8;
+    --accent-hover: #7dd3fc;
+    --accent-soft: rgba(56, 189, 248, 0.14);
+    --accent-2: #2dd4bf;
+    --accent-2-soft: rgba(45, 212, 191, 0.14);
+    --warn: #fbbf24;
+    --warn-bg: rgba(245, 158, 11, 0.14);
+    --warn-border: #d97706;
+    --err: #f87171;
+    --err-bg: rgba(239, 68, 68, 0.15);
+    --err-border: #dc2626;
+    --ok: #4ade80;
+    --ok-bg: rgba(34, 197, 94, 0.14);
+    --ok-border: #16a34a;
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --shadow-md: 0 8px 26px rgba(0, 0, 0, 0.45);
+    --axis-x: #f87171;
+    --axis-y: #4ade80;
+    --axis-z: #60a5fa;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--bg);
+    background-image:
+      linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+    background-size: 28px 28px;
+    color: var(--text);
+    line-height: 1.48;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 20px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .brand-badge {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.4px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  [data-theme="dark"] .brand-badge { color: #0b1120; }
+  .brand-title { font-weight: 700; font-size: 15px; line-height: 1.15; }
+  .brand-sub { font-size: 11.5px; color: var(--text-soft); }
+  .topbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+  .pill-offline {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--ok);
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    padding: 4px 10px;
+    border-radius: 999px;
+  }
+  .pill-dot {
+    width: 7px; height: 7px; border-radius: 50%; background: var(--ok);
+  }
+
+  /* Buttons */
+  button, .btn {
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 13px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: background 0.14s, border-color 0.14s, transform 0.08s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  button:hover { background: var(--surface-3); border-color: var(--accent); }
+  button:active { transform: translateY(1px); }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  [data-theme="dark"] .btn-primary { color: #08121f; }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-sm { padding: 4px 9px; font-size: 12px; }
+  .btn-ghost { background: transparent; border-color: transparent; }
+  .btn-ghost:hover { background: var(--surface-3); border-color: var(--border); }
+  .btn-danger { color: var(--err); border-color: var(--err-border); background: var(--surface); }
+  .btn-danger:hover { background: var(--err-bg); }
+
+  /* Main Container */
+  .container {
+    max-width: 1380px;
+    margin: 0 auto;
+    padding: 22px 20px 44px;
+  }
+
+  /* Home View */
+  .hero {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 22px;
+  }
+  .hero h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -0.02em; }
+  .hero p { margin: 0; color: var(--text-muted); max-width: 720px; font-size: 14.5px; }
+
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+    gap: 16px;
+  }
+  .nav-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.16s, box-shadow 0.16s, transform 0.14s;
+    position: relative;
+    overflow: hidden;
+  }
+  .nav-card::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 4px;
+    background: var(--card-accent, var(--accent));
+    opacity: 0.9;
+  }
+  .nav-card:hover {
+    border-color: var(--card-accent, var(--accent));
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+  .nav-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .nav-card-num {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--accent-soft);
+    color: var(--card-accent, var(--accent));
+  }
+  .nav-card-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    display: grid;
+    place-items: center;
+    color: var(--card-accent, var(--accent));
+  }
+  .nav-card h2 { margin: 2px 0 0; font-size: 17px; }
+  .nav-card p { margin: 0; font-size: 13.3px; color: var(--text-muted); flex: 1; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+  .chip {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-muted);
+    background: var(--surface-3);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+
+  .notice-strip {
+    margin-top: 22px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .notice {
+    border-radius: var(--radius-sm);
+    padding: 11px 14px;
+    font-size: 12.8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+  }
+  .notice strong { color: var(--text); }
+  .notice-warn {
+    background: var(--warn-bg);
+    border-color: var(--warn-border);
+    color: var(--text);
+  }
+
+  /* Module View */
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.16s ease-out; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .module-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .module-title-wrap h2 { margin: 0; font-size: 22px; letter-spacing: -0.015em; }
+  .module-title-wrap p { margin: 2px 0 0; font-size: 13px; color: var(--text-muted); }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+  }
+  .tab-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text-muted);
+    font-size: 13px;
+    padding: 7px 13px;
+    border-radius: var(--radius-sm);
+  }
+  .tab-btn:hover { background: var(--surface-3); color: var(--text); border-color: transparent; }
+  .tab-btn.active {
+    background: var(--accent-soft);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Split Grid */
+  .split {
+    display: grid;
+    grid-template-columns: minmax(320px, 430px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .split-wide-left {
+    display: grid;
+    grid-template-columns: minmax(380px, 560px) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .split, .split-wide-left { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow-sm);
+  }
+  .panel + .panel { margin-top: 14px; }
+  .panel h3 {
+    margin: 0 0 11px;
+    font-size: 14.5px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .panel h4 { margin: 12px 0 6px; font-size: 13px; color: var(--text-muted); }
+
+  /* Forms */
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+    gap: 10px;
+  }
+  .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .form-grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label {
+    font-size: 11.8px;
+    font-weight: 600;
+    color: var(--text-muted);
+  }
+  input[type="text"], input[type="number"], select, textarea {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    padding: 7px 9px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-2);
+    color: var(--text);
+    width: 100%;
+    min-width: 0;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--surface);
+    box-shadow: 0 0 0 2px var(--accent-soft);
+  }
+  textarea { resize: vertical; min-height: 70px; }
+  .checkbox-row {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; color: var(--text); margin: 8px 0;
+    cursor: pointer; user-select: none;
+  }
+  .checkbox-row input { width: 16px; height: 16px; cursor: pointer; accent-color: var(--accent); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+  /* Matrix display */
+  .mat-wrap {
+    overflow-x: auto;
+    padding: 6px 2px;
+  }
+  .mat {
+    display: inline-grid;
+    border-left: 2.2px solid var(--text);
+    border-right: 2.2px solid var(--text);
+    border-radius: 6px;
+    padding: 6px 10px;
+    gap: 6px 14px;
+    font-family: var(--font-mono);
+    font-size: 12.8px;
+    background: var(--surface-2);
+    align-items: center;
+  }
+  .mat-cell {
+    text-align: center;
+    white-space: nowrap;
+    padding: 2px 4px;
+  }
+  .mat-3 { grid-template-columns: repeat(3, minmax(56px, auto)); }
+  .mat-4 { grid-template-columns: repeat(4, minmax(56px, auto)); }
+  .mat-n { grid-auto-flow: row; }
+
+  .code-box {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    white-space: pre;
+    overflow-x: auto;
+    line-height: 1.5;
+    margin: 6px 0 0;
+  }
+  .code-wrap { white-space: pre-wrap; word-break: break-word; }
+
+  /* KPI / Metric cards */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .kpi {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 11px;
+  }
+  .kpi-label { font-size: 11px; color: var(--text-soft); font-weight: 600; text-transform: uppercase; letter-spacing: 0.03em; }
+  .kpi-val { font-family: var(--font-mono); font-size: 15px; font-weight: 700; margin-top: 2px; word-break: break-word; }
+
+  /* Status banners */
+  .status {
+    padding: 9px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid transparent;
+    margin: 8px 0;
+  }
+  .status-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+  .status-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn); }
+  .status-err { background: var(--err-bg); border-color: var(--err-border); color: var(--err); }
+  .status-info { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  /* Tables */
+  .tbl-wrap { overflow-x: auto; }
+  table.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.6px;
+  }
+  table.data th, table.data td {
+    padding: 6px 7px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: middle;
+  }
+  table.data th {
+    font-size: 11.4px;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    white-space: nowrap;
+  }
+  table.data td input, table.data td select { padding: 4px 6px; font-size: 12.2px; }
+  .mono { font-family: var(--font-mono); }
+
+  /* Canvas / SVG preview boxes */
+  .viz-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    position: relative;
+  }
+  .viz-box canvas { display: block; width: 100%; height: auto; }
+  .viz-caption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 11.5px;
+    color: var(--text-soft);
+    padding: 6px 10px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .legend-dot {
+    display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 4px; vertical-align: middle;
+  }
+
+  /* Slider */
+  .scrubber {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 8px 12px;
+    margin: 10px 0;
+  }
+  .scrubber input[type="range"] { flex: 1; accent-color: var(--accent); cursor: pointer; }
+
+  .toast {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    background: var(--text);
+    color: var(--surface);
+    padding: 9px 14px;
+    border-radius: var(--radius-sm);
+    font-size: 12.8px;
+    font-weight: 600;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    pointer-events: none;
+    transform: translateY(8px);
+    transition: opacity 0.18s, transform 0.18s;
+    z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  .small-muted { font-size: 12px; color: var(--text-soft); }
+  .mt-1 { margin-top: 6px; }
+  .mt-2 { margin-top: 12px; }
+  .mb-1 { margin-bottom: 6px; }
+  .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .tag-ok { color: var(--ok); font-weight: 700; }
+  .tag-err { color: var(--err); font-weight: 700; }
+  .tag-warn { color: var(--warn); font-weight: 700; }
+  .sub-ref-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+  .formula-box {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    background: var(--surface-2);
+    border-left: 3px solid var(--accent);
+    padding: 9px 12px;
+    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+    margin: 7px 0;
+    overflow-x: auto;
+    white-space: pre-wrap;
+  }
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 1px 5px;
+    border: 1px solid var(--border-strong);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    background: var(--surface-2);
+  }
+  .inline-code {
+    font-family: var(--font-mono);
+    font-size: 0.92em;
+    background: var(--surface-3);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand" id="btn-brand-home" title="Zur Übersicht (Esc)">
+    <div class="brand-badge">R1</div>
+    <div>
+      <div class="brand-title">ROME1 Offline-Werkzeugkasten</div>
+      <div class="brand-sub">ZHAW • Robotik &amp; Mechatronik • Interaktive Rechenmasken</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="pill-offline" title="Keine Internetverbindung, kein Server, keine externen Bibliotheken"><span class="pill-dot"></span>100% offline • lokal</span>
+    <button id="btn-back-home" class="btn-sm" style="display:none;">← Übersicht</button>
+    <button id="btn-theme" class="btn-sm" title="Hell/Dunkel umschalten">Dunkel</button>
+  </div>
+</header>
+
+<main class="container">
+
+  <!-- ==================== HOME / OVERVIEW ==================== -->
+  <section id="view-home" class="view active">
+    <div class="hero">
+      <div>
+        <h1>Aufgabentyp wählen</h1>
+        <p>Wähle ein Themenmodul, um direkt in die interaktive Rechen- und Kontrollmaske zu wechseln. Alle Berechnungen, Matrizen, Ableitungen und Diagramme laufen vollständig lokal im Browser ohne Internet und ohne Server.</p>
+      </div>
+      <div class="small-muted">Navigation: Klick auf Karte • <span class="kbd">Esc</span> zurück zur Übersicht</div>
+    </div>
+
+    <div class="card-grid">
+      <div class="nav-card" data-view="orientierung" style="--card-accent:#0f5c8c;">
+        <div class="nav-card-head">
+          <span class="nav-card-num">01_orientierung</span>
+          <div class="nav-card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3v18M3 12h18"/><path d="m16 8-4 4 4 4"/></svg>
+          </div>
+        </div>
+        <h2>Orientierung &amp; Rotationen</h2>
+        <p>Elementarmatrizen, beliebige Euler-/Kardan-Sequenzen (intrinsisch &amp; extrinsisch) inkl. Zwischenschritten und LaTeX, Orthonormalitäts-Check, Drehvektor, Quaternionen und 3D-Ansicht.</p>
+        <div class="chip-row">
+          <span class="chip">Euler-Matrix</span>
+          <span class="chip">SO(3)-Check</span>
+          <span class="chip">Drehvektor</span>
+          <span class="chip">Quaternion</span>
+        </div>
+      </div>
+
+      <div class="nav-card" data-view="kinematik" style="--card-accent:#0f766e;">
+        <div class="nav-card-head">
+          <span class="nav-card-num">02_kinematik_mdh</span>
+          <div class="nav-card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="18" r="2.5"/><circle cx="12" cy="9" r="2.5"/><circle cx="19" cy="13" r="2.5"/><path d="m6.6 16 3.8-5M14.1 10.3l2.9 1.6"/></svg>
+          </div>
+        </div>
+        <h2>Homogene Matrizen &amp; MDH</h2>
+        <p>Modifizierte Denavit-Hartenberg-Tabelle nach J. Craig, homogene 4×4-Kettenmultiplikation mit Zwischenschritten, numerischer Kreuzcheck (Homogen vs. MDH) und interaktive 3D-Vorschau.</p>
+        <div class="chip-row">
+          <span class="chip">MDH (Craig)</span>
+          <span class="chip">Homogene Kette</span>
+          <span class="chip">Kreuzcheck</span>
+          <span class="chip">3D-Plot</span>
+        </div>
+      </div>
+
+      <div class="nav-card" data-view="ik" style="--card-accent:#6d28d9;">
+        <div class="nav-card-head">
+          <span class="nav-card-num">03_ik_check</span>
+          <div class="nav-card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>
+          </div>
+        </div>
+        <h2>Rückwärtskinematik-Check</h2>
+        <p>Kosinussatz mit Dreiecks-Skizze und Reichweitenwarnung, interaktives 2-Achs-IK-Labor, eigener serieller Kreuzcheck (<span class="inline-code">FK→IK→FK</span>) sowie Nebenbedingungscheck für Parallelroboter.</p>
+        <div class="chip-row">
+          <span class="chip">Kosinussatz</span>
+          <span class="chip">atan2 / Quadranten</span>
+          <span class="chip">FK → IK → FK</span>
+          <span class="chip">Parallel-Check</span>
+        </div>
+      </div>
+
+      <div class="nav-card" data-view="jacobi" style="--card-accent:#b45309;">
+        <div class="nav-card-head">
+          <span class="nav-card-num">04_jacobi</span>
+          <div class="nav-card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h2"/><path d="M17 4h2a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-2"/><path d="M9 9h6M9 15h6M12 9v6"/></svg>
+          </div>
+        </div>
+        <h2>Jacobi-Matrix &amp; Singularitäten</h2>
+        <p>Symbolische partielle Ableitung <span class="inline-code">J = ∂x/∂q</span>, Determinante <span class="inline-code">det(J)</span>, numerischer Differenzen-Check und Berechnung von <span class="inline-code">ẋ = J·q̇</span> bzw. <span class="inline-code">q̇ = J⁻¹·ẋ</span>.</p>
+        <div class="chip-row">
+          <span class="chip">J = ∂x/∂q</span>
+          <span class="chip">det(J)</span>
+          <span class="chip">Num. Check</span>
+          <span class="chip">ẋ ↔ q̇</span>
+        </div>
+      </div>
+
+      <div class="nav-card" data-view="bahn" style="--card-accent:#be123c;">
+        <div class="nav-card-head">
+          <span class="nav-card-num">05_bahnplanung</span>
+          <div class="nav-card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18h3l3-12h6l3 12h3"/><path d="M3 18h18" opacity="0.35"/></svg>
+          </div>
+        </div>
+        <h2>Bahnplanung &amp; Profile</h2>
+        <p>Geschwindigkeitstrapez (inkl. Dreiecks-Fallunterscheidung, <span class="inline-code">x₁ &lt; x₀</span> und asymmetrischem <span class="inline-code">a_dec</span>), <span class="inline-code">sin²</span>-Profil, Polynom 5. Ordnung und Mehrachs-Synchronisation mit Live-Diagrammen.</p>
+        <div class="chip-row">
+          <span class="chip">Trapez / Dreieck</span>
+          <span class="chip">sin²-Profil</span>
+          <span class="chip">Polynom 5. Ord.</span>
+          <span class="chip">Sync</span>
+        </div>
+      </div>
+
+      <div class="nav-card" data-view="referenz" style="--card-accent:#334155;">
+        <div class="nav-card-head">
+          <span class="nav-card-num">Kurzreferenz</span>
+          <div class="nav-card-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          </div>
+        </div>
+        <h2>Formeln, Konventionen &amp; Checks</h2>
+        <p>Kompakte neutrale Übersicht über MDH vs. SDH, bekannte Tippfehler in der Formelsammlung, Vorzeichenkonventionen und die 30-Sekunden-Regel.</p>
+        <div class="chip-row">
+          <span class="chip">MDH ≠ SDH</span>
+          <span class="chip">a_dec &lt; 0</span>
+          <span class="chip">ε₃-Korrektur</span>
+          <span class="chip">Checkliste</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="notice-strip">
+      <div class="notice notice-warn">
+        <strong>Tippfehler Formelsammlung S. 3:</strong> Bei den Quaternionen steht <span class="inline-code">ε₃ = wₓ · sin(θ/2)</span> statt korrekt <strong><span class="inline-code">w_z · sin(θ/2)</span></strong>. Hier ist <span class="inline-code">w_z</span> korrekt umgesetzt.
+      </div>
+      <div class="notice">
+        <strong>MDH-Konvention (J. Craig):</strong> Vorlesung nutzt <span class="inline-code">(αᵢ₋₁, aᵢ₋₁, θᵢ, dᵢ)</span> mit <span class="inline-code">Rot_x · Trans_x · Rot_z · Trans_z</span>. Nicht mit SDH vermischen!
+      </div>
+      <div class="notice">
+        <strong>Vorzeichen in Bahnplanung:</strong> Die Verzögerung <span class="inline-code">a_dec</span> wird konsequent <strong>negativ</strong> übergeben (z. B. <span class="inline-code">-4.0</span>).
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE 1: ORIENTIERUNG ==================== -->
+  <section id="view-orientierung" class="view">
+    <div class="module-header">
+      <div class="module-title-wrap">
+        <h2>01 • Orientierung, Rotationen &amp; Quaternionen</h2>
+        <p>Symbolische Euler-Matrizen, SO(3)-Orthonormalitäts-Check, Drehvektor, Quaternionen (Shepperd) und Rückrechnungs-Prüfer.</p>
+      </div>
+    </div>
+
+    <div class="tabs" data-group="ori">
+      <button class="tab-btn active" data-tab="ori-euler">Euler-Matrix (symbolisch)</button>
+      <button class="tab-btn" data-tab="ori-check">Achsen → Matrix &amp; Check</button>
+      <button class="tab-btn" data-tab="ori-dq">Drehvektor ↔ Quaternion</button>
+      <button class="tab-btn" data-tab="ori-inv">Euler-Rückrechnung testen</button>
+    </div>
+
+    <!-- Tab 1.1: Euler -->
+    <div class="tab-panel active" id="tab-ori-euler">
+      <div class="split">
+        <div class="panel">
+          <h3>Einstellungen</h3>
+          <div class="form-grid-3">
+            <div class="field"><label>1. Drehung</label>
+              <select id="ori-ax1"><option>X</option><option>Y</option><option>Z</option></select>
+            </div>
+            <div class="field"><label>2. Drehung</label>
+              <select id="ori-ax2"><option>X</option><option selected>Y</option><option>Z</option></select>
+            </div>
+            <div class="field"><label>3. Drehung</label>
+              <select id="ori-ax3"><option>X</option><option>Y</option><option selected>Z</option></select>
+            </div>
+          </div>
+          <div class="form-grid-2 mt-2">
+            <div class="field"><label>Konvention</label>
+              <select id="ori-mode">
+                <option value="intr">Intrinsisch (mitgedreht): R₁·R₂·R₃</option>
+                <option value="extr">Extrinsisch (feste Basis): R₃·R₂·R₁</option>
+              </select>
+            </div>
+            <div class="field"><label>Schnellwahl</label>
+              <select id="ori-preset">
+                <option value="">— wählen —</option>
+                <option value="XYZ|intr">X-Y-Z (intrinsisch)</option>
+                <option value="ZYX|intr">Z-Y-X (intrinsisch)</option>
+                <option value="ZYZ|intr">Z-Y-Z (intrinsisch)</option>
+                <option value="XZY|intr">X-Z-Y (intrinsisch)</option>
+                <option value="XYZ|extr">X-Y-Z (extrinsisch)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-grid-3 mt-2">
+            <div class="field"><label>Name Winkel 1</label><input id="ori-n1" type="text" value="α"></div>
+            <div class="field"><label>Name Winkel 2</label><input id="ori-n2" type="text" value="β"></div>
+            <div class="field"><label>Name Winkel 3</label><input id="ori-n3" type="text" value="γ"></div>
+          </div>
+
+          <h4 class="mt-2">Numerische Auswertung (Grad)</h4>
+          <div class="form-grid-3">
+            <div class="field"><label>Winkel 1 [°]</label><input id="ori-v1" type="number" step="5" value="25"></div>
+            <div class="field"><label>Winkel 2 [°]</label><input id="ori-v2" type="number" step="5" value="-35"></div>
+            <div class="field"><label>Winkel 3 [°]</label><input id="ori-v3" type="number" step="5" value="40"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-primary" id="ori-euler-calc">Berechnen</button>
+            <button id="ori-euler-copy-latex">LaTeX kopieren</button>
+            <button id="ori-euler-copy-txt">Matrix-Text kopieren</button>
+          </div>
+          <div class="viz-box mt-2">
+            <canvas id="ori-canvas" width="420" height="270"></canvas>
+            <div class="viz-caption">
+              <span>Ziehen zum Drehen • <span class="legend-dot" style="background:var(--axis-x)"></span>x <span class="legend-dot" style="background:var(--axis-y)"></span>y <span class="legend-dot" style="background:var(--axis-z)"></span>z</span>
+              <span>gestrichelt = Basis {0}</span>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <h3><span>Symbolische Gesamtmatrix R</span><span id="ori-order-label" class="small-muted mono"></span></h3>
+            <div id="ori-sym-step" class="small-muted mb-1"></div>
+            <div class="mat-wrap" id="ori-inter-wrap"></div>
+            <h4>Gesamte Rotationsmatrix R</h4>
+            <div class="mat-wrap" id="ori-final-wrap"></div>
+            <h4>LaTeX-Darstellung</h4>
+            <pre class="code-box code-wrap" id="ori-latex-out"></pre>
+          </div>
+          <div class="panel">
+            <h3><span>Numerische Matrix R &amp; Zusatzdaten</span><span id="ori-num-det" class="small-muted mono"></span></h3>
+            <div class="mat-wrap" id="ori-num-wrap"></div>
+            <div class="kpi-grid mt-2" id="ori-num-kpis"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 1.2: Achsen / Check -->
+    <div class="tab-panel" id="tab-ori-check">
+      <div class="split">
+        <div class="panel">
+          <h3>Eingabe</h3>
+          <div class="form-grid-2 mb-1">
+            <div class="field"><label>Eingabemodus</label>
+              <select id="chk-mode">
+                <option value="cols">3 Achsen (Spalten x₁, y₁, z₁ in {0})</option>
+                <option value="mat">Direkt 3×3-Matrix R</option>
+              </select>
+            </div>
+            <div class="field"><label>Schnellbeispiel</label>
+              <select id="chk-preset">
+                <option value="">— wählen —</option>
+                <option value="rot90x">90° um X</option>
+                <option value="rot90y">90° um Y</option>
+                <option value="rot90z">90° um Z</option>
+                <option value="bad">Ungültige Matrix (det = -1)</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="chk-cols-box">
+            <h4 class="mt-2">Spalte 1: x₁ in Basis {0}</h4>
+            <div class="form-grid-3">
+              <input id="chk-x0" type="number" step="0.1" value="1">
+              <input id="chk-x1" type="number" step="0.1" value="0">
+              <input id="chk-x2" type="number" step="0.1" value="0">
+            </div>
+            <h4>Spalte 2: y₁ in Basis {0}</h4>
+            <div class="form-grid-3">
+              <input id="chk-y0" type="number" step="0.1" value="0">
+              <input id="chk-y1" type="number" step="0.1" value="0">
+              <input id="chk-y2" type="number" step="0.1" value="1">
+            </div>
+            <h4>Spalte 3: z₁ in Basis {0}</h4>
+            <div class="form-grid-3">
+              <input id="chk-z0" type="number" step="0.1" value="0">
+              <input id="chk-z1" type="number" step="0.1" value="-1">
+              <input id="chk-z2" type="number" step="0.1" value="0">
+            </div>
+          </div>
+
+          <div id="chk-mat-box" style="display:none;">
+            <h4>3×3-Matrix R (zeilenweise)</h4>
+            <div class="form-grid-3">
+              <input id="chk-m00" type="number" step="0.1" value="1">
+              <input id="chk-m01" type="number" step="0.1" value="0">
+              <input id="chk-m02" type="number" step="0.1" value="0">
+              <input id="chk-m10" type="number" step="0.1" value="0">
+              <input id="chk-m11" type="number" step="0.1" value="0">
+              <input id="chk-m12" type="number" step="0.1" value="-1">
+              <input id="chk-m20" type="number" step="0.1" value="0">
+              <input id="chk-m21" type="number" step="0.1" value="1">
+              <input id="chk-m22" type="number" step="0.1" value="0">
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-primary" id="chk-run">Prüfen</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <h3>Ergebnis SO(3)-Check</h3>
+            <div id="chk-status"></div>
+            <div class="kpi-grid" id="chk-kpis"></div>
+            <div class="mat-wrap" id="chk-mat-out"></div>
+            <h4>Rᵀ · R (soll Einheitsmatrix I sein)</h4>
+            <div class="mat-wrap" id="chk-rtr-out"></div>
+          </div>
+          <div class="panel">
+            <h3>Zugehöriger Drehvektor &amp; Quaternion</h3>
+            <div class="kpi-grid" id="chk-dq-kpis"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 1.3: Drehvektor <-> Quaternion -->
+    <div class="tab-panel" id="tab-ori-dq">
+      <div class="split">
+        <div class="panel">
+          <h3>Quelle wählen</h3>
+          <div class="field"><label>Eingabeformat</label>
+            <select id="dq-src">
+              <option value="axis">Drehachse w + Drehwinkel θ [°]</option>
+              <option value="quat">Quaternion [ε₀, ε₁, ε₂, ε₃] (skalarzuerst)</option>
+              <option value="mat">3×3-Rotationsmatrix R</option>
+            </select>
+          </div>
+
+          <div id="dq-axis-box" class="mt-2">
+            <h4>Drehachse w (wird automatisch normiert)</h4>
+            <div class="form-grid-3">
+              <div class="field"><label>w_x</label><input id="dq-wx" type="number" step="0.1" value="1"></div>
+              <div class="field"><label>w_y</label><input id="dq-wy" type="number" step="0.1" value="2"></div>
+              <div class="field"><label>w_z</label><input id="dq-wz" type="number" step="0.1" value="-1"></div>
+            </div>
+            <div class="field mt-2"><label>Drehwinkel θ [°]</label><input id="dq-th" type="number" step="5" value="65"></div>
+          </div>
+
+          <div id="dq-quat-box" style="display:none;" class="mt-2">
+            <h4>Quaternion (skalarzuerst, wird normiert)</h4>
+            <div class="form-grid-4">
+              <div class="field"><label>ε₀ (cos)</label><input id="dq-q0" type="number" step="0.05" value="0.84339"></div>
+              <div class="field"><label>ε₁ (x)</label><input id="dq-q1" type="number" step="0.05" value="0.21935"></div>
+              <div class="field"><label>ε₂ (y)</label><input id="dq-q2" type="number" step="0.05" value="0.43870"></div>
+              <div class="field"><label>ε₃ (z)</label><input id="dq-q3" type="number" step="0.05" value="-0.21935"></div>
+            </div>
+          </div>
+
+          <div id="dq-mat-box" style="display:none;" class="mt-2">
+            <h4>3×3-Matrix R (zeilenweise)</h4>
+            <div class="form-grid-3">
+              <input id="dq-m00" type="number" step="0.05" value="1">
+              <input id="dq-m01" type="number" step="0.05" value="0">
+              <input id="dq-m02" type="number" step="0.05" value="0">
+              <input id="dq-m10" type="number" step="0.05" value="0">
+              <input id="dq-m11" type="number" step="0.05" value="-1">
+              <input id="dq-m12" type="number" step="0.05" value="0">
+              <input id="dq-m20" type="number" step="0.05" value="0">
+              <input id="dq-m21" type="number" step="0.05" value="0">
+              <input id="dq-m22" type="number" step="0.05" value="-1">
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-primary" id="dq-run">Umrechnen</button>
+            <button id="dq-edge-180">Sonderfall 180°</button>
+          </div>
+          <div class="status status-warn mt-2" style="font-weight:500;">
+            <strong>Korrektur Formelsammlung S. 3:</strong><br>
+            <span class="mono">ε₀ = cos(θ/2), ε₁ = wₓ·sin(θ/2), ε₂ = w_y·sin(θ/2), ε₃ = <strong>w_z</strong>·sin(θ/2)</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="panel">
+            <h3>Konvertierte Darstellungen</h3>
+            <div class="kpi-grid" id="dq-kpis"></div>
+            <h4>3×3-Rotationsmatrix R</h4>
+            <div class="mat-wrap" id="dq-mat-out"></div>
+            <div id="dq-err-status" class="mt-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 1.4: Euler-Rückrechnung testen -->
+    <div class="tab-panel" id="tab-ori-inv">
+      <div class="split">
+        <div class="panel">
+          <h3>Eigene Rückrechnungsformel prüfen</h3>
+          <p class="small-muted">Verwende Matrixeinträge <span class="inline-code">r11..r33</span> (1-basiert wie im Skript/Heft, also <span class="inline-code">r13 = R[0,2]</span>) und Funktionen <span class="inline-code">asin</span>, <span class="inline-code">acos</span>, <span class="inline-code">atan2</span>, <span class="inline-code">sqrt</span>.</p>
+          <div class="form-grid-2">
+            <div class="field"><label>Sequenz (z. B. XYZ, ZYX)</label><input id="inv-seq" type="text" value="XYZ" maxlength="3"></div>
+            <div class="field"><label>Modus</label>
+              <select id="inv-mode">
+                <option value="intr">Intrinsisch</option>
+                <option value="extr">Extrinsisch</option>
+              </select>
+            </div>
+          </div>
+          <div class="field mt-2"><label>Formel für Winkel 1 [rad]</label><input id="inv-f1" type="text" value="atan2(-r23, r33)"></div>
+          <div class="field mt-1"><label>Formel für Winkel 2 [rad]</label><input id="inv-f2" type="text" value="asin(r13)"></div>
+          <div class="field mt-1"><label>Formel für Winkel 3 [rad]</label><input id="inv-f3" type="text" value="atan2(-r12, r11)"></div>
+          <div class="btn-row">
+            <button class="btn-primary" id="inv-run">Mit 6 Zufallsmatrizen testen</button>
+          </div>
+          <div class="small-muted mt-2">Standardwerte oben sind nur ein neutrales Beispiel für XYZ intrinsisch (wie in <span class="inline-code">old/01_orientierung.py</span>).</div>
+        </div>
+        <div class="panel">
+          <h3>Testergebnis</h3>
+          <div id="inv-summary"></div>
+          <div class="tbl-wrap mt-1" id="inv-table"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE 2: KINEMATIK & MDH ==================== -->
+  <section id="view-kinematik" class="view">
+    <div class="module-header">
+      <div class="module-title-wrap">
+        <h2>02 • Homogene Transformationen &amp; MDH (J. Craig)</h2>
+        <p>Symbolische &amp; numerische Vorwärtskinematik mit Zwischenschritten, 3D-Vorschau und automatischem Kreuzcheck.</p>
+      </div>
+    </div>
+
+    <div class="tabs" data-group="kin">
+      <button class="tab-btn active" data-tab="kin-mdh">MDH-Tabelle (Craig)</button>
+      <button class="tab-btn" data-tab="kin-hom">Homogene Kette</button>
+      <button class="tab-btn" data-tab="kin-cmp">Kreuzcheck (Homogen vs. MDH)</button>
+    </div>
+
+    <!-- Tab 2.1: MDH -->
+    <div class="tab-panel active" id="tab-kin-mdh">
+      <div class="panel">
+        <div class="flex-between">
+          <div>
+            <h3 style="border:none;padding:0;margin:0;">MDH-Parametertabelle nach J. Craig</h3>
+            <div class="small-muted mono">T_{i-1}^i = Rot_x(α_{i-1}) · Trans_x(a_{i-1}) · Rot_z(θ_i) · Trans_z(d_i)</div>
+          </div>
+          <div class="btn-row" style="margin:0;">
+            <select id="mdh-preset" style="width:auto;">
+              <option value="">— Vorlage laden —</option>
+              <option value="rrp">Demo 3-Achs RRP (aus Skript)</option>
+              <option value="rr">Demo 2-Achs RR (eben)</option>
+              <option value="empty">Leer (1 Zeile)</option>
+            </select>
+            <button id="mdh-add">+ Zeile</button>
+            <button class="btn-primary" id="mdh-calc">Berechnen</button>
+          </div>
+        </div>
+        <div class="tbl-wrap mt-2">
+          <table class="data" id="mdh-table">
+            <thead>
+              <tr>
+                <th>i</th>
+                <th>αᵢ₋₁ [° / sym]</th>
+                <th>aᵢ₋₁</th>
+                <th>θᵢ [° / sym]</th>
+                <th>dᵢ</th>
+                <th>Aktion</th>
+              </tr>
+            </thead>
+            <tbody id="mdh-tbody"></tbody>
+          </table>
+        </div>
+        <div class="small-muted mt-1">Eingabe-Tipp: Winkel als Zahl (z. B. <span class="inline-code">0</span>, <span class="inline-code">90</span>, <span class="inline-code">-90</span>, <span class="inline-code">180</span> in Grad) oder als Symbol (z. B. <span class="inline-code">q1</span>, <span class="inline-code">q2+90</span>). Längen als Zahl oder Symbol (z. B. <span class="inline-code">L1</span>, <span class="inline-code">q3</span>).</div>
+      </div>
+
+      <div class="split-wide-left mt-2">
+        <div>
+          <div class="panel">
+            <h3>Numerische Werte &amp; 3D-Vorschau</h3>
+            <div class="form-grid" id="mdh-num-inputs"></div>
+            <div class="viz-box mt-2">
+              <canvas id="kin-canvas" width="540" height="360"></canvas>
+              <div class="viz-caption">
+                <span>Ziehen zum Drehen • Mausrad zum Zoomen</span>
+                <button class="btn-sm" id="kin-reset-cam">Ansicht zurücksetzen</button>
+              </div>
+            </div>
+            <div class="kpi-grid mt-2" id="mdh-num-kpis"></div>
+          </div>
+        </div>
+        <div>
+          <div class="panel">
+            <h3>Gesamtmatrix T₀_TCP (symbolisch)</h3>
+            <div class="mat-wrap" id="mdh-T-ges"></div>
+            <h4>Position p_TCP</h4>
+            <pre class="code-box code-wrap" id="mdh-p-tcp"></pre>
+            <h4>Einzelmatrizen &amp; Zwischenprodukte</h4>
+            <div id="mdh-steps"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 2.2: Homogene Kette -->
+    <div class="tab-panel" id="tab-kin-hom">
+      <div class="panel">
+        <div class="flex-between">
+          <div>
+            <h3 style="border:none;padding:0;margin:0;">Homogene Transformationskette</h3>
+            <div class="small-muted">Reihenfolge von links (Basis 0) nach rechts (TCP): <span class="inline-code">T_0_TCP = T₁ · T₂ · ... · Tₙ</span></div>
+          </div>
+          <div class="btn-row" style="margin:0;">
+            <select id="hom-preset" style="width:auto;">
+              <option value="">— Vorlage laden —</option>
+              <option value="rrp">Demo 3-Achs RRP (aus Skript)</option>
+              <option value="rr">Demo 2-Achs RR (eben)</option>
+              <option value="empty">Leer (1 Schritt)</option>
+            </select>
+            <button id="hom-add">+ Schritt</button>
+            <button class="btn-primary" id="hom-calc">Berechnen</button>
+          </div>
+        </div>
+        <div class="tbl-wrap mt-2">
+          <table class="data">
+            <thead>
+              <tr><th>#</th><th>Operation</th><th>Parameter (Zahl oder Symbol; Drehung in ° falls Zahl)</th><th>Aktion</th></tr>
+            </thead>
+            <tbody id="hom-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="panel mt-2">
+        <h3>Gesamtmatrix T₀_TCP (homogene Kette)</h3>
+        <div class="mat-wrap" id="hom-T-ges"></div>
+        <h4>Position p_TCP</h4>
+        <pre class="code-box code-wrap" id="hom-p-tcp"></pre>
+        <h4>Einzelmatrizen</h4>
+        <div id="hom-steps"></div>
+      </div>
+    </div>
+
+    <!-- Tab 2.3: Kreuzcheck -->
+    <div class="tab-panel" id="tab-kin-cmp">
+      <div class="panel">
+        <h3>Numerischer Kreuzcheck: Homogene Kette vs. MDH-Tabelle</h3>
+        <p class="small-muted">Prüft beide oben eingegebenen Modelle mit 5 zufälligen Zahlenkonfigurationen für alle vorkommenden Symbole (analog <span class="inline-code">vergleiche_fk_numerisch</span>).</p>
+        <label class="checkbox-row"><input type="checkbox" id="cmp-only-pos">Nur Position <span class="inline-code">p_TCP</span> vergleichen (Orientierung ignorieren)</label>
+        <div class="btn-row">
+          <button class="btn-primary" id="cmp-run">Kreuzcheck ausführen</button>
+        </div>
+        <div id="cmp-status" class="mt-2"></div>
+        <div class="tbl-wrap mt-1" id="cmp-table"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE 3: RÜCKWÄRTSKINEMATIK ==================== -->
+  <section id="view-ik" class="view">
+    <div class="module-header">
+      <div class="module-title-wrap">
+        <h2>03 • Rückwärtskinematik-Prüfhelfer (IK)</h2>
+        <p>Kosinussatz, interaktives 2-Achs-IK-Labor, serieller FK→IK→FK-Check und Parallelroboter-Abstandsbedingungen.</p>
+      </div>
+    </div>
+
+    <div class="tabs" data-group="ik">
+      <button class="tab-btn active" data-tab="ik-cos">Kosinussatz-Rechner</button>
+      <button class="tab-btn" data-tab="ik-2r">2-Achs-Labor (RR)</button>
+      <button class="tab-btn" data-tab="ik-custom">Eigener FK→IK→FK-Check</button>
+      <button class="tab-btn" data-tab="ik-par">Parallel-IK-Check</button>
+    </div>
+
+    <!-- Tab 3.1: Kosinussatz -->
+    <div class="tab-panel active" id="tab-ik-cos">
+      <div class="split">
+        <div class="panel">
+          <h3>Dreieckseiten</h3>
+          <p class="small-muted mono">a² = b² + c² − 2·b·c·cos(α)</p>
+          <div class="form-grid-3 mt-2">
+            <div class="field"><label>a (gegenüber α)</label><input id="cos-a" type="number" step="0.1" value="1.3"></div>
+            <div class="field"><label>b (anliegend)</label><input id="cos-b" type="number" step="0.1" value="1.0"></div>
+            <div class="field"><label>c (anliegend)</label><input id="cos-c" type="number" step="0.1" value="0.8"></div>
+          </div>
+          <div class="btn-row"><button class="btn-primary" id="cos-run">Berechnen</button></div>
+          <div id="cos-status" class="mt-2"></div>
+          <div class="kpi-grid mt-2" id="cos-kpis"></div>
+        </div>
+        <div class="panel">
+          <h3>Skizze (massstäblich)</h3>
+          <div class="viz-box" id="cos-svg-wrap" style="padding:10px;text-align:center;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3.2: 2-Achs-Labor -->
+    <div class="tab-panel" id="tab-ik-2r">
+      <div class="split">
+        <div class="panel">
+          <h3>Parameter &amp; Zielpunkt</h3>
+          <div class="form-grid-2">
+            <div class="field"><label>Armlänge L₁</label><input id="ik2r-l1" type="number" step="0.1" value="1.0"></div>
+            <div class="field"><label>Armlänge L₂</label><input id="ik2r-l2" type="number" step="0.1" value="0.8"></div>
+            <div class="field"><label>Ziel X</label><input id="ik2r-x" type="number" step="0.05" value="1.1"></div>
+            <div class="field"><label>Ziel Y</label><input id="ik2r-y" type="number" step="0.05" value="0.9"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-primary" id="ik2r-run">IK berechnen</button>
+          </div>
+          <div id="ik2r-status" class="mt-2"></div>
+          <div id="ik2r-sols" class="mt-2"></div>
+        </div>
+        <div class="panel">
+          <h3>Interaktiver Arbeitsraum (klicken oder ziehen)</h3>
+          <div class="viz-box">
+            <canvas id="ik2r-canvas" width="520" height="440" style="cursor:crosshair;"></canvas>
+            <div class="viz-caption">
+              <span><span class="legend-dot" style="background:var(--accent)"></span>Lösung 1 (Ellbogen +) <span class="legend-dot" style="background:var(--accent-2);margin-left:8px;"></span>Lösung 2 (Ellbogen −)</span>
+              <span id="ik2r-reach-txt"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3.3: Eigener FK->IK->FK Check -->
+    <div class="tab-panel" id="tab-ik-custom">
+      <div class="split">
+        <div class="panel">
+          <h3>Eigene Formeln eingeben</h3>
+          <p class="small-muted">Gelenkwinkel in Radiant (<span class="inline-code">q1, q2</span>). Konstanten frei definierbar (z. B. <span class="inline-code">L1=1, L2=0.8</span>).</p>
+          <div class="field"><label>Parameter (Komma-getrennt)</label><input id="ikc-params" type="text" value="L1=1.0, L2=0.8"></div>
+          <div class="form-grid-2 mt-2">
+            <div class="field"><label>FK: x(q1, q2)</label><input id="ikc-fkx" type="text" value="L1*cos(q1) + L2*cos(q1+q2)"></div>
+            <div class="field"><label>FK: y(q1, q2)</label><input id="ikc-fky" type="text" value="L1*sin(q1) + L2*sin(q1+q2)"></div>
+          </div>
+          <div class="field mt-2"><label>IK (Zweig +): q2(x, y) [rad]</label><input id="ikc-q2" type="text" value="pi - acos((L1^2 + L2^2 - (x^2+y^2))/(2*L1*L2))"></div>
+          <div class="field mt-1"><label>IK: q1(x, y, q2) [rad]</label><input id="ikc-q1" type="text" value="atan2(y, x) - atan2(L2*sin(q2), L1 + L2*cos(q2))"></div>
+          <div class="btn-row">
+            <button class="btn-primary" id="ikc-run">Alle 4 Quadranten prüfen</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Kreuzcheck-Ergebnis (beide Vorzeichen ±q₂)</h3>
+          <div id="ikc-status"></div>
+          <div class="tbl-wrap mt-1" id="ikc-table"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 3.4: Parallel-IK-Check -->
+    <div class="tab-panel" id="tab-ik-par">
+      <div class="split">
+        <div class="panel">
+          <h3>Abstandsbedingung (geschlossene Kette)</h3>
+          <p class="small-muted">Prüft für zwei Arme (Basis A / B), ob die berechneten Ellbogenpunkte <span class="inline-code">E</span> exakt den Unterarm-Abstand <span class="inline-code">L₂</span> zum TCP <span class="inline-code">(X, Y)</span> einhalten.</p>
+          <div class="form-grid-3">
+            <div class="field"><label>A_x</label><input id="par-ax" type="number" step="0.1" value="-0.5"></div>
+            <div class="field"><label>A_y</label><input id="par-ay" type="number" step="0.1" value="0"></div>
+            <div class="field"><label>L1 (links)</label><input id="par-l1a" type="number" step="0.1" value="1.0"></div>
+            <div class="field"><label>B_x</label><input id="par-bx" type="number" step="0.1" value="0.5"></div>
+            <div class="field"><label>B_y</label><input id="par-by" type="number" step="0.1" value="0"></div>
+            <div class="field"><label>L1 (rechts)</label><input id="par-l1b" type="number" step="0.1" value="1.0"></div>
+          </div>
+          <div class="form-grid-2 mt-2">
+            <div class="field"><label>L2 (links)</label><input id="par-l2a" type="number" step="0.1" value="1.2"></div>
+            <div class="field"><label>L2 (rechts)</label><input id="par-l2b" type="number" step="0.1" value="1.2"></div>
+            <div class="field"><label>TCP X</label><input id="par-tx" type="number" step="0.05" value="0.0"></div>
+            <div class="field"><label>TCP Y</label><input id="par-ty" type="number" step="0.05" value="1.4"></div>
+            <div class="field"><label>Testwinkel θ₁ links [°]</label><input id="par-q1" type="number" step="1" value="110"></div>
+            <div class="field"><label>Testwinkel θ₁ rechts [°]</label><input id="par-q2" type="number" step="1" value="70"></div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-primary" id="par-run">Nebenbedingung prüfen</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>Residuen &amp; Skizze</h3>
+          <div id="par-status"></div>
+          <div class="kpi-grid mt-1" id="par-kpis"></div>
+          <div class="viz-box mt-2">
+            <canvas id="par-canvas" width="500" height="330"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE 4: JACOBI ==================== -->
+  <section id="view-jacobi" class="view">
+    <div class="module-header">
+      <div class="module-title-wrap">
+        <h2>04 • Jacobi-Matrix, Determinante &amp; Singularitäten</h2>
+        <p>Exakte symbolische Ableitung <span class="inline-code">J = ∂x/∂q</span>, <span class="inline-code">det(J)</span>, numerischer Differenzen-Check und Geschwindigkeits-Umrechnung.</p>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="panel">
+        <h3>Vorwärtskinematik definieren</h3>
+        <div class="field mb-1"><label>Vorlage</label>
+          <select id="jac-preset">
+            <option value="">— wählen —</option>
+            <option value="3r">Demo 3-Achs RRR (eben, Formelsammlung)</option>
+            <option value="2r">Demo 2-Achs RR (eben)</option>
+            <option value="rrp">Demo 3-Achs RRP</option>
+          </select>
+        </div>
+        <div class="field mt-1">
+          <label>Ausgangsgrössen x(q) — eine Gleichung pro Zeile</label>
+          <textarea id="jac-x" rows="4">L1*cos(q1) + L2*cos(q1+q2) + L3*cos(q1+q2+q3)
+L1*sin(q1) + L2*sin(q1+q2) + L3*sin(q1+q2+q3)
+q1 + q2 + q3</textarea>
+        </div>
+        <div class="field mt-1">
+          <label>Gelenkvariablen q (Komma-getrennt)</label>
+          <input id="jac-q" type="text" value="q1, q2, q3">
+        </div>
+        <div class="field mt-1">
+          <label>Testwerte für numerischen Check (z. B. L1=1, q2=0.9)</label>
+          <input id="jac-vals" type="text" value="L1=1.0, L2=0.8, L3=0.5, q1=0.3, q2=0.9, q3=-0.4">
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" id="jac-run">Jacobi berechnen</button>
+        </div>
+
+        <h3 class="mt-2">Geschwindigkeiten (numerisch)</h3>
+        <div class="form-grid-2">
+          <div class="field"><label>Richtung</label>
+            <select id="jac-vdir">
+              <option value="inv">ẋ → q̇ = J⁻¹ · ẋ</option>
+              <option value="fwd">q̇ → ẋ = J · q̇</option>
+            </select>
+          </div>
+          <div class="field"><label>Eingabevektor (Komma)</label><input id="jac-vin" type="text" value="0.2, -0.1, 0.0"></div>
+        </div>
+        <div class="btn-row"><button id="jac-vrun">Geschwindigkeit lösen</button></div>
+        <div id="jac-vout" class="mt-2"></div>
+      </div>
+
+      <div>
+        <div class="panel">
+          <h3>Symbolische Jacobi-Matrix J = ∂x/∂q</h3>
+          <div class="mat-wrap" id="jac-sym-out"></div>
+          <h4>Determinante / Singularitätsbedingung</h4>
+          <pre class="code-box code-wrap" id="jac-det-out"></pre>
+          <div class="notice mt-1">
+            <strong>Prüfungstipp:</strong> Bei Faktoren wie <span class="inline-code">sin(q) = 0</span> immer alle Lösungen im Vollkreis angeben (z. B. <span class="inline-code">0, π</span> bzw. <span class="inline-code">k·π</span>) sowie ausdrücklich nennen, welche Gelenkwinkel frei/beliebig sind!
+          </div>
+        </div>
+        <div class="panel">
+          <h3><span>Numerische Jacobi-Matrix &amp; Differenzen-Check</span><span id="jac-num-badge" class="small-muted mono"></span></h3>
+          <div id="jac-num-status"></div>
+          <div class="mat-wrap" id="jac-num-out"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE 5: BAHNPLANUNG ==================== -->
+  <section id="view-bahn" class="view">
+    <div class="module-header">
+      <div class="module-title-wrap">
+        <h2>05 • Bahnplanung &amp; Bewegungsprofile</h2>
+        <p>Geschwindigkeitstrapez (inkl. Dreieck &amp; Rückwärtsfahrt), <span class="inline-code">sin²</span>-Profil, Polynom 5. Ordnung und Mehrachs-Synchronisation.</p>
+      </div>
+    </div>
+
+    <div class="tabs" data-group="bahn">
+      <button class="tab-btn active" data-tab="bahn-trap">Geschwindigkeitstrapez</button>
+      <button class="tab-btn" data-tab="bahn-sin2">sin²-Profil</button>
+      <button class="tab-btn" data-tab="bahn-poly5">Polynom 5. Ordnung</button>
+      <button class="tab-btn" data-tab="bahn-sync">Mehrachs-Synchronisation</button>
+    </div>
+
+    <!-- Tab 5.1: Trapez -->
+    <div class="tab-panel active" id="tab-bahn-trap">
+      <div class="split">
+        <div class="panel">
+          <h3>Parameter</h3>
+          <div class="form-grid-2">
+            <div class="field"><label>Startposition x₀</label><input id="tr-x0" type="number" step="0.1" value="1.0"></div>
+            <div class="field"><label>Endposition x₁</label><input id="tr-x1" type="number" step="0.1" value="4.5"></div>
+            <div class="field"><label>v_max (&gt; 0)</label><input id="tr-v" type="number" step="0.1" value="2.0"></div>
+            <div class="field"><label>a_acc (&gt; 0)</label><input id="tr-aa" type="number" step="0.1" value="4.0"></div>
+            <div class="field"><label>a_dec (&lt; 0, negativ!)</label><input id="tr-ad" type="number" step="0.1" value="-4.0" disabled></div>
+            <div class="field"><label>Startzeit t₀ [s]</label><input id="tr-t0" type="number" step="0.1" value="0.0"></div>
+          </div>
+          <label class="checkbox-row"><input type="checkbox" id="tr-sym" checked>Symmetrische Verzögerung (<span class="inline-code">a_dec = −a_acc</span>)</label>
+          <div class="btn-row">
+            <button class="btn-primary" id="tr-run">Berechnen</button>
+            <button class="btn-sm" id="tr-demo-tri">Beispiel Dreieck</button>
+            <button class="btn-sm" id="tr-demo-neg">Beispiel rückwärts/asym.</button>
+          </div>
+
+          <div id="tr-status" class="mt-2"></div>
+          <div class="kpi-grid mt-2" id="tr-kpis"></div>
+
+          <div class="formula-box mt-2"><strong>Allgemeine Fallunterscheidung:</strong>
+s = |x₁ − x₀|,   s_min = v_max²/(2·a_acc) + v_max²/(2·|a_dec|)
+• Trapez  (s ≥ s_min): t_acc = v_max/a_acc, t_dec = v_max/|a_dec|, t_konst = (s − s_min)/v_max
+• Dreieck (s &lt; s_min): v_sp = √(2·s·a_acc·|a_dec| / (a_acc + |a_dec|)), t_konst = 0</div>
+        </div>
+
+        <div class="panel">
+          <h3><span>Zeitverläufe x(t), v(t), a(t)</span><span id="tr-phase-badge" class="chip"></span></h3>
+          <div class="scrubber">
+            <span class="mono small-muted">t = <strong id="tr-scrub-t">0.000</strong> s</span>
+            <input type="range" id="tr-slider" min="0" max="1000" value="250">
+            <span class="mono small-muted" id="tr-scrub-vals"></span>
+          </div>
+          <div class="viz-box"><canvas id="tr-canvas" width="760" height="470"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 5.2: sin^2 -->
+    <div class="tab-panel" id="tab-bahn-sin2">
+      <div class="split">
+        <div class="panel">
+          <h3>sin²-Beschleunigungsprofil</h3>
+          <div class="form-grid-2">
+            <div class="field"><label>Startposition x₀</label><input id="s2-x0" type="number" step="0.1" value="0.0"></div>
+            <div class="field"><label>Endposition x₁</label><input id="s2-x1" type="number" step="0.1" value="2.0"></div>
+            <div class="field"><label>v_max (&gt; 0)</label><input id="s2-v" type="number" step="0.1" value="1.5"></div>
+            <div class="field"><label>a_acc_max (&gt; 0)</label><input id="s2-aa" type="number" step="0.1" value="4.0"></div>
+            <div class="field"><label>a_dec_max (&lt; 0)</label><input id="s2-ad" type="number" step="0.1" value="-4.0" disabled></div>
+          </div>
+          <label class="checkbox-row"><input type="checkbox" id="s2-sym" checked>Symmetrisch (<span class="inline-code">a_dec_max = −a_acc_max</span>)</label>
+          <div class="btn-row"><button class="btn-primary" id="s2-run">Berechnen</button></div>
+          <div id="s2-status" class="mt-2"></div>
+          <div class="kpi-grid mt-2" id="s2-kpis"></div>
+        </div>
+        <div class="panel">
+          <h3>Zeitverläufe x(t), v(t), a(t)</h3>
+          <div class="scrubber">
+            <span class="mono small-muted">t = <strong id="s2-scrub-t">0.000</strong> s</span>
+            <input type="range" id="s2-slider" min="0" max="1000" value="300">
+            <span class="mono small-muted" id="s2-scrub-vals"></span>
+          </div>
+          <div class="viz-box"><canvas id="s2-canvas" width="760" height="470"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 5.3: Polynom 5. Ordnung -->
+    <div class="tab-panel" id="tab-bahn-poly5">
+      <div class="split">
+        <div class="panel">
+          <h3>Polynom 5. Ordnung</h3>
+          <p class="small-muted">Randbedingungen: <span class="inline-code">v(0)=v(T)=0, a(0)=a(T)=0</span></p>
+          <div class="form-grid-2">
+            <div class="field"><label>Start x₀</label><input id="p5-x0" type="number" step="0.1" value="0.0"></div>
+            <div class="field"><label>Ziel x₁</label><input id="p5-x1" type="number" step="0.1" value="2.0"></div>
+          </div>
+          <div class="field mt-2"><label>Vorgabemodus</label>
+            <select id="p5-mode">
+              <option value="lim">Aus v_max und/oder a_max (Mindestdauer T)</option>
+              <option value="T">Aus fester Gesamtdauer T [s]</option>
+            </select>
+          </div>
+          <div id="p5-lim-box" class="form-grid-2 mt-2">
+            <div class="field"><label>v_max (&gt; 0)</label><input id="p5-v" type="number" step="0.1" value="1.5"></div>
+            <div class="field"><label>a_max (&gt; 0)</label><input id="p5-a" type="number" step="0.1" value="4.0"></div>
+          </div>
+          <div id="p5-t-box" style="display:none;" class="mt-2">
+            <div class="field"><label>Gesamtdauer T [s]</label><input id="p5-T" type="number" step="0.1" value="2.5"></div>
+          </div>
+          <div class="btn-row"><button class="btn-primary" id="p5-run">Berechnen</button></div>
+          <div class="kpi-grid mt-2" id="p5-kpis"></div>
+          <pre class="code-box code-wrap mt-1" id="p5-poly-out"></pre>
+        </div>
+        <div class="panel">
+          <h3>Zeitverläufe x(t), v(t), a(t)</h3>
+          <div class="scrubber">
+            <span class="mono small-muted">t = <strong id="p5-scrub-t">0.000</strong> s</span>
+            <input type="range" id="p5-slider" min="0" max="1000" value="350">
+            <span class="mono small-muted" id="p5-scrub-vals"></span>
+          </div>
+          <div class="viz-box"><canvas id="p5-canvas" width="760" height="470"></canvas></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab 5.4: Mehrachs-Sync -->
+    <div class="tab-panel" id="tab-bahn-sync">
+      <div class="panel">
+        <div class="flex-between">
+          <h3 style="border:none;padding:0;margin:0;">Mehrachs-Synchronisation (Trapez)</h3>
+          <div class="btn-row" style="margin:0;">
+            <button id="sy-add">+ Achse</button>
+            <button class="btn-primary" id="sy-run">Synchronisieren</button>
+          </div>
+        </div>
+        <div class="tbl-wrap mt-2">
+          <table class="data">
+            <thead><tr><th>Name</th><th>x₀</th><th>x₁</th><th>v_max</th><th>a_acc</th><th>a_dec (&lt;0)</th><th>Aktion</th></tr></thead>
+            <tbody id="sy-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="split mt-2">
+        <div class="panel">
+          <h3>Synchronisierte Parameter</h3>
+          <div id="sy-status"></div>
+          <div class="tbl-wrap mt-1" id="sy-out-table"></div>
+        </div>
+        <div class="panel">
+          <h3>Überlagerte Geschwindigkeitsprofile v(t)</h3>
+          <div class="viz-box"><canvas id="sy-canvas" width="700" height="320"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== MODULE 6: KURZREFERENZ ==================== -->
+  <section id="view-referenz" class="view">
+    <div class="module-header">
+      <div class="module-title-wrap">
+        <h2>Kurzreferenz • Konventionen &amp; Stolperfallen</h2>
+        <p>Neutrale Merkhilfen parallel zur Formelsammlung <span class="inline-code">2024_ROME1_daengsam-1.pdf</span>.</p>
+      </div>
+    </div>
+    <div class="sub-ref-grid">
+      <div class="panel">
+        <h3>MDH (Craig) vs. SDH</h3>
+        <div class="formula-box"><strong>ZHAW nutzt MDH (nach J. Craig):</strong>
+Parameter: (αᵢ₋₁, aᵢ₋₁, θᵢ, dᵢ)
+T_{i-1}^i = Rot_x(αᵢ₋₁) · Trans_x(aᵢ₋₁) · Rot_z(θᵢ) · Trans_z(dᵢ)
+
+Row 1: [ cos θᵢ          −sin θᵢ          0       aᵢ₋₁      ]
+Row 2: [ sin θᵢ·cos αᵢ₋₁  cos θᵢ·cos αᵢ₋₁ −sin αᵢ₋₁ −dᵢ·sin αᵢ₋₁ ]
+Row 3: [ sin θᵢ·sin αᵢ₋₁  cos θᵢ·sin αᵢ₋₁  cos αᵢ₋₁  dᵢ·cos αᵢ₋₁ ]
+Row 4: [ 0                0                0       1         ]</div>
+        <p class="small-muted">Bei Standard-DH (SDH) wäre die Reihenfolge umgekehrt (<span class="inline-code">Rot_z · Trans_z · Trans_x · Rot_x</span> mit <span class="inline-code">αᵢ, aᵢ</span>). Niemals mischen!</p>
+      </div>
+
+      <div class="panel">
+        <h3>Bekannte Korrektur Formelsammlung</h3>
+        <div class="status status-warn">
+          <strong>Seite 3 (Quaternionen):</strong> Dort steht <span class="inline-code">ε₃ = wₓ · sin(θ/2)</span> — korrekt ist <strong><span class="inline-code">ε₃ = w_z · sin(θ/2)</span></strong>!
+        </div>
+        <div class="formula-box">q = [ ε₀, ε₁, ε₂, ε₃ ]ᵀ   (skalarzuerst, ||q|| = 1)
+ε₀ = cos(θ/2)
+ε₁ = w_x · sin(θ/2)
+ε₂ = w_y · sin(θ/2)
+ε₃ = w_z · sin(θ/2)</div>
+      </div>
+
+      <div class="panel">
+        <h3>Vorzeichen &amp; Fallunterscheidung Bahnplanung</h3>
+        <div class="formula-box"><strong>Verzögerung:</strong> a_dec wird hier immer NEGATIV eingegeben (z. B. −4.0).
+<strong>Distanz:</strong> s = |x₁ − x₀|, Richtung r = sign(x₁ − x₀)
+<strong>Mindestweg:</strong> s_min = v_max²/(2·a_acc) + v_max²/(2·|a_dec|)
+
+Falls s ≥ s_min → TRAPEZ (v_max erreicht)
+Falls s &lt; s_min → DREIECK (v_max NICHT erreicht)</div>
+      </div>
+
+      <div class="panel">
+        <h3>Prüfungs-Hinweise</h3>
+        <ul style="margin:6px 0 0;padding-left:18px;font-size:13.3px;color:var(--text-muted);">
+          <li><strong>30-Sekunden-Regel:</strong> Dauert das Eintippen länger als ~30 s, von Hand rechnen und das Tool nur zur Kontrolle nutzen.</li>
+          <li><strong>Kein Netzwerk:</strong> Diese Datei läuft rein lokal über <span class="inline-code">file://</span> ohne Server, ohne <span class="inline-code">localhost</span> und ohne CDN.</li>
+          <li><strong>Python-Backup:</strong> Für volle SymPy-Vereinfachungen liegen die früheren Skripte im Ordner <span class="inline-code">old/</span> (<span class="inline-code">01_orientierung.py</span> bis <span class="inline-code">05_bahnplanung.py</span>).</li>
+          <li><strong>Prüfungsregeln prüfen:</strong> Kontrolliere vor Prüfungsbeginn die aktuelle Wegleitung, ob ein lokaler Browser für Offline-HTML zugelassen ist.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" class="toast"></div>
+<script>
+(() => {
+"use strict";
+
+/* ============================================================================
+ * 1. UI HELPERS & NAVIGATION
+ * ============================================================================ */
+const $ = (sel, root = document) => root.querySelector(sel);
+const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+let toastTimer = null;
+function toast(msg) {
+  const el = $("#toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+function copyText(text, label = "Kopiert!") {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => toast(label)).catch(() => fallbackCopy(text, label));
+  } else {
+    fallbackCopy(text, label);
+  }
+}
+function fallbackCopy(text, label) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand("copy"); toast(label); } catch { toast("Kopieren nicht möglich"); }
+  document.body.removeChild(ta);
+}
+
+function fmt(x, dec = 4) {
+  if (!Number.isFinite(x)) return String(x);
+  if (Math.abs(x) < 1e-12) x = 0;
+  return x.toFixed(dec);
+}
+function fmtClean(x, dec = 4) {
+  if (!Number.isFinite(x)) return String(x);
+  if (Math.abs(x) < 1e-11) return "0";
+  const s = x.toFixed(dec);
+  return s.replace(/(\.\d*?[1-9])0+$/, "$1").replace(/\.0+$/, "");
+}
+function fmtSci(x) {
+  if (!Number.isFinite(x)) return String(x);
+  if (Math.abs(x) < 1e-15) return "0.00e+0";
+  return x.toExponential(2);
+}
+function escHtml(s) {
+  return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function renderMatrix(M, cls = "") {
+  const rows = M.length, cols = M[0].length;
+  const colStyle = `grid-template-columns:repeat(${cols}, minmax(50px, auto));`;
+  let html = `<div class="mat ${cls}" style="${colStyle}">`;
+  for (let i = 0; i < rows; i++) {
+    for (let j = 0; j < cols; j++) {
+      html += `<div class="mat-cell">${escHtml(M[i][j])}</div>`;
+    }
+  }
+  return html + "</div>";
+}
+function renderNumMatrix(M, dec = 4) {
+  return renderMatrix(M.map(r => r.map(v => fmtClean(v, dec))));
+}
+
+function cssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
+function showView(id) {
+  $$(".view").forEach(v => v.classList.remove("active"));
+  const target = $(`#view-${id}`);
+  if (target) target.classList.add("active");
+  $("#btn-back-home").style.display = id === "home" ? "none" : "inline-flex";
+  window.scrollTo({ top: 0, behavior: "instant" });
+  if (id === "orientierung") drawOriCanvas();
+  if (id === "kinematik") drawKinCanvas();
+  if (id === "ik") { runCos(); runIk2r(); runPar(); }
+  if (id === "bahn") { runTrap(); runSin2(); runPoly5(); runSync(); }
+}
+
+$$(".nav-card").forEach(c => c.addEventListener("click", () => showView(c.dataset.view)));
+$("#btn-brand-home").addEventListener("click", () => showView("home"));
+$("#btn-back-home").addEventListener("click", () => showView("home"));
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && !$("#view-home").classList.contains("active")) showView("home");
+});
+
+// Tabs
+$$(".tabs").forEach(bar => {
+  $$(".tab-btn", bar).forEach(btn => {
+    btn.addEventListener("click", () => {
+      $$(".tab-btn", bar).forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      const section = bar.closest("section");
+      $$(".tab-panel", section).forEach(p => p.classList.remove("active"));
+      const panel = $(`#tab-${btn.dataset.tab}`);
+      if (panel) panel.classList.add("active");
+      if (btn.dataset.tab === "ori-euler") drawOriCanvas();
+      if (btn.dataset.tab === "kin-mdh") drawKinCanvas();
+      if (btn.dataset.tab === "ik-2r") runIk2r();
+      if (btn.dataset.tab === "ik-par") runPar();
+      if (btn.dataset.tab === "bahn-trap") runTrap();
+      if (btn.dataset.tab === "bahn-sin2") runSin2();
+      if (btn.dataset.tab === "bahn-poly5") runPoly5();
+      if (btn.dataset.tab === "bahn-sync") runSync();
+    });
+  });
+});
+
+// Theme toggle
+$("#btn-theme").addEventListener("click", () => {
+  const html = document.documentElement;
+  const dark = html.getAttribute("data-theme") === "dark";
+  html.setAttribute("data-theme", dark ? "light" : "dark");
+  $("#btn-theme").textContent = dark ? "Dunkel" : "Hell";
+  drawOriCanvas(); drawKinCanvas();
+  if ($("#view-ik").classList.contains("active")) { runCos(); runIk2r(); runPar(); }
+  if ($("#view-bahn").classList.contains("active")) { runTrap(); runSin2(); runPoly5(); runSync(); }
+});
+
+/* ============================================================================
+ * 2. SAFE MATH PARSER, EVALUATOR, AST SYMBOLIC DERIVATIVE & SIMPLIFIER
+ * ============================================================================ */
+function tokenize(src) {
+  const tokens = [];
+  let i = 0;
+  const s = src.replace(/−/g, "-").replace(/·/g, "*").replace(/π/g, "pi");
+  while (i < s.length) {
+    const ch = s[i];
+    if (/\s/.test(ch)) { i++; continue; }
+    if (/[0-9.]/.test(ch)) {
+      let num = "";
+      while (i < s.length && /[0-9.]/.test(s[i])) num += s[i++];
+      if (i < s.length && (s[i] === "e" || s[i] === "E") && (/[0-9+\-]/.test(s[i + 1] || ""))) {
+        num += s[i++];
+        if (s[i] === "+" || s[i] === "-") num += s[i++];
+        while (i < s.length && /[0-9]/.test(s[i])) num += s[i++];
+      }
+      const val = parseFloat(num);
+      if (Number.isNaN(val)) throw new Error(`Ungültige Zahl: ${num}`);
+      tokens.push({ t: "num", v: val });
+      continue;
+    }
+    if (/[a-zA-Z_αβγθφψω]/.test(ch)) {
+      let id = "";
+      while (i < s.length && /[a-zA-Z0-9_αβγθφψω]/.test(s[i])) id += s[i++];
+      tokens.push({ t: "id", v: id });
+      continue;
+    }
+    if ("+-*/^(),".includes(ch)) {
+      tokens.push({ t: "op", v: ch });
+      i++;
+      continue;
+    }
+    throw new Error(`Unerwartetes Zeichen: '${ch}'`);
+  }
+  return tokens;
+}
+
+const MATH_FUNCS = {
+  sin: Math.sin, cos: Math.cos, tan: Math.tan,
+  asin: x => Math.asin(Math.max(-1, Math.min(1, x))),
+  acos: x => Math.acos(Math.max(-1, Math.min(1, x))),
+  atan: Math.atan,
+  atan2: Math.atan2,
+  sqrt: Math.sqrt,
+  abs: Math.abs,
+  exp: Math.exp,
+  log: Math.log,
+  ln: Math.log,
+  hypot: Math.hypot,
+};
+
+function parseExpr(src) {
+  const toks = tokenize(src);
+  if (!toks.length) return { type: "num", v: 0 };
+  let pos = 0;
+  const peek = () => toks[pos];
+  const eat = () => toks[pos++];
+
+  function parseAdd() {
+    let left = parseMul();
+    while (peek() && peek().t === "op" && (peek().v === "+" || peek().v === "-")) {
+      const op = eat().v;
+      const right = parseMul();
+      left = { type: "bin", op, l: left, r: right };
+    }
+    return left;
+  }
+  function parseMul() {
+    let left = parseUnary();
+    while (peek() && peek().t === "op" && (peek().v === "*" || peek().v === "/")) {
+      const op = eat().v;
+      const right = parseUnary();
+      left = { type: "bin", op, l: left, r: right };
+    }
+    return left;
+  }
+  function parseUnary() {
+    if (peek() && peek().t === "op" && peek().v === "-") {
+      eat();
+      return { type: "neg", a: parseUnary() };
+    }
+    if (peek() && peek().t === "op" && peek().v === "+") {
+      eat();
+      return parseUnary();
+    }
+    return parsePow();
+  }
+  function parsePow() {
+    let base = parsePrimary();
+    if (peek() && peek().t === "op" && peek().v === "^") {
+      eat();
+      const exp = parseUnary();
+      return { type: "bin", op: "^", l: base, r: exp };
+    }
+    return base;
+  }
+  function parsePrimary() {
+    const tk = peek();
+    if (!tk) throw new Error("Unerwartetes Ende des Ausdrucks");
+    if (tk.t === "num") { eat(); return { type: "num", v: tk.v }; }
+    if (tk.t === "id") {
+      eat();
+      if (peek() && peek().t === "op" && peek().v === "(") {
+        eat();
+        const args = [];
+        if (!(peek() && peek().t === "op" && peek().v === ")")) {
+          args.push(parseAdd());
+          while (peek() && peek().t === "op" && peek().v === ",") {
+            eat();
+            args.push(parseAdd());
+          }
+        }
+        if (!peek() || peek().v !== ")") throw new Error(`Fehlende ')' nach ${tk.v}`);
+        eat();
+        return { type: "call", fn: tk.v, args };
+      }
+      return { type: "var", name: tk.v };
+    }
+    if (tk.t === "op" && tk.v === "(") {
+      eat();
+      const inner = parseAdd();
+      if (!peek() || peek().v !== ")") throw new Error("Fehlende schliessende Klammer ')'");
+      eat();
+      return inner;
+    }
+    throw new Error(`Unerwartetes Token: ${tk.v}`);
+  }
+  const ast = parseAdd();
+  if (pos < toks.length) throw new Error(`Unerwarteter Rest: ${toks[pos].v}`);
+  return ast;
+}
+
+function evalAst(node, env) {
+  switch (node.type) {
+    case "num": return node.v;
+    case "var":
+      if (node.name === "pi") return Math.PI;
+      if (node.name === "e") return Math.E;
+      if (Object.prototype.hasOwnProperty.call(env, node.name)) return env[node.name];
+      throw new Error(`Unbekannte Variable: '${node.name}'`);
+    case "neg": return -evalAst(node.a, env);
+    case "bin": {
+      const a = evalAst(node.l, env), b = evalAst(node.r, env);
+      if (node.op === "+") return a + b;
+      if (node.op === "-") return a - b;
+      if (node.op === "*") return a * b;
+      if (node.op === "/") return a / b;
+      if (node.op === "^") return Math.pow(a, b);
+      throw new Error("Unbekannter Operator");
+    }
+    case "call": {
+      const fn = MATH_FUNCS[node.fn];
+      if (!fn) throw new Error(`Unbekannte Funktion: '${node.fn}'`);
+      return fn(...node.args.map(a => evalAst(a, env)));
+    }
+    default: throw new Error("Ungültiger AST-Knoten");
+  }
+}
+
+function parseAssignments(str) {
+  const env = {};
+  str.split(",").map(s => s.trim()).filter(Boolean).forEach(part => {
+    const idx = part.indexOf("=");
+    if (idx < 0) return;
+    const k = part.slice(0, idx).trim();
+    const v = evalAst(parseExpr(part.slice(idx + 1).trim()), env);
+    if (k && Number.isFinite(v)) env[k] = v;
+  });
+  return env;
+}
+
+function collectVars(node, out = new Set()) {
+  if (!node) return out;
+  if (node.type === "var" && node.name !== "pi" && node.name !== "e") out.add(node.name);
+  else if (node.type === "neg") collectVars(node.a, out);
+  else if (node.type === "bin") { collectVars(node.l, out); collectVars(node.r, out); }
+  else if (node.type === "call") node.args.forEach(a => collectVars(a, out));
+  return out;
+}
+
+function astToStr(n, prec = 0) {
+  if (!n) return "0";
+  if (n.type === "num") return fmtClean(n.v, 4);
+  if (n.type === "var") return n.name;
+  if (n.type === "neg") {
+    const s = astToStr(n.a, 3);
+    return prec > 2 ? `(-${s})` : `-${s}`;
+  }
+  if (n.type === "call") return `${n.fn}(${n.args.map(a => astToStr(a, 0)).join(", ")})`;
+  if (n.type === "bin") {
+    if (n.op === "+") {
+      const r = astToStr(n.r, 1);
+      const s = r.startsWith("-") ? `${astToStr(n.l, 1)} - ${r.slice(1)}` : `${astToStr(n.l, 1)} + ${r}`;
+      return prec > 1 ? `(${s})` : s;
+    }
+    if (n.op === "-") {
+      const s = `${astToStr(n.l, 1)} - ${astToStr(n.r, 2)}`;
+      return prec > 1 ? `(${s})` : s;
+    }
+    if (n.op === "*") {
+      const s = `${astToStr(n.l, 2)}*${astToStr(n.r, 2)}`;
+      return prec > 2 ? `(${s})` : s;
+    }
+    if (n.op === "/") {
+      const s = `${astToStr(n.l, 2)}/${astToStr(n.r, 3)}`;
+      return prec > 2 ? `(${s})` : s;
+    }
+    if (n.op === "^") {
+      const s = `${astToStr(n.l, 4)}^${astToStr(n.r, 3)}`;
+      return prec > 3 ? `(${s})` : s;
+    }
+  }
+  return "?";
+}
+
+function simplifyAst(node) {
+  if (!node) return { type: "num", v: 0 };
+  if (node.type === "num" || node.type === "var") return node;
+  if (node.type === "neg") {
+    const a = simplifyAst(node.a);
+    if (a.type === "num") return { type: "num", v: a.v === 0 ? 0 : -a.v };
+    if (a.type === "neg") return a.a;
+    return { type: "neg", a };
+  }
+  if (node.type === "call") {
+    const args = node.args.map(simplifyAst);
+    if (args.every(a => a.type === "num") && MATH_FUNCS[node.fn]) {
+      const v = MATH_FUNCS[node.fn](...args.map(a => a.v));
+      if (Number.isFinite(v) && (Math.abs(v) < 1e-12 || Math.abs(v - Math.round(v)) < 1e-12)) {
+        return { type: "num", v: Math.abs(v) < 1e-12 ? 0 : Math.round(v) };
+      }
+    }
+    return { type: "call", fn: node.fn, args };
+  }
+  if (node.type === "bin") {
+    const l = simplifyAst(node.l), r = simplifyAst(node.r);
+    const isN = (x, v) => x.type === "num" && Math.abs(x.v - v) < 1e-12;
+    if (node.op === "+") {
+      if (isN(l, 0)) return r;
+      if (isN(r, 0)) return l;
+      if (l.type === "num" && r.type === "num") return { type: "num", v: l.v + r.v };
+      if (r.type === "neg") return simplifyAst({ type: "bin", op: "-", l, r: r.a });
+      if (l.type === "neg" && r.type !== "neg") return simplifyAst({ type: "bin", op: "-", l: r, r: l.a });
+      if (astToStr(l) === astToStr(r)) return simplifyAst({ type: "bin", op: "*", l: { type: "num", v: 2 }, r: l });
+      return { type: "bin", op: "+", l, r };
+    }
+    if (node.op === "-") {
+      if (isN(r, 0)) return l;
+      if (isN(l, 0)) return simplifyAst({ type: "neg", a: r });
+      if (l.type === "num" && r.type === "num") return { type: "num", v: l.v - r.v };
+      if (r.type === "neg") return simplifyAst({ type: "bin", op: "+", l, r: r.a });
+      if (astToStr(l) === astToStr(r)) return { type: "num", v: 0 };
+      return { type: "bin", op: "-", l, r };
+    }
+    if (node.op === "*") {
+      if (isN(l, 0) || isN(r, 0)) return { type: "num", v: 0 };
+      if (isN(l, 1)) return r;
+      if (isN(r, 1)) return l;
+      if (isN(l, -1)) return simplifyAst({ type: "neg", a: r });
+      if (isN(r, -1)) return simplifyAst({ type: "neg", a: l });
+      if (l.type === "num" && r.type === "num") return { type: "num", v: l.v * r.v };
+      if (l.type === "neg" && r.type === "neg") return simplifyAst({ type: "bin", op: "*", l: l.a, r: r.a });
+      if (l.type === "neg") return simplifyAst({ type: "neg", a: { type: "bin", op: "*", l: l.a, r } });
+      if (r.type === "neg") return simplifyAst({ type: "neg", a: { type: "bin", op: "*", l, r: r.a } });
+      return { type: "bin", op: "*", l, r };
+    }
+    if (node.op === "/") {
+      if (isN(l, 0)) return { type: "num", v: 0 };
+      if (isN(r, 1)) return l;
+      if (isN(r, -1)) return simplifyAst({ type: "neg", a: l });
+      if (l.type === "num" && r.type === "num") return { type: "num", v: l.v / r.v };
+      return { type: "bin", op: "/", l, r };
+    }
+    if (node.op === "^") {
+      if (isN(r, 0)) return { type: "num", v: 1 };
+      if (isN(r, 1)) return l;
+      if (isN(l, 0)) return { type: "num", v: 0 };
+      if (isN(l, 1)) return { type: "num", v: 1 };
+      if (l.type === "num" && r.type === "num") return { type: "num", v: Math.pow(l.v, r.v) };
+      return { type: "bin", op: "^", l, r };
+    }
+  }
+  return node;
+}
+
+function diffAst(node, v) {
+  const N = x => ({ type: "num", v: x });
+  const B = (op, l, r) => ({ type: "bin", op, l, r });
+  const neg = a => ({ type: "neg", a });
+  const call = (fn, args) => ({ type: "call", fn, args });
+  let d;
+  switch (node.type) {
+    case "num": d = N(0); break;
+    case "var": d = N(node.name === v ? 1 : 0); break;
+    case "neg": d = neg(diffAst(node.a, v)); break;
+    case "bin":
+      if (node.op === "+" || node.op === "-") d = B(node.op, diffAst(node.l, v), diffAst(node.r, v));
+      else if (node.op === "*") d = B("+", B("*", diffAst(node.l, v), node.r), B("*", node.l, diffAst(node.r, v)));
+      else if (node.op === "/") d = B("/", B("-", B("*", diffAst(node.l, v), node.r), B("*", node.l, diffAst(node.r, v))), B("^", node.r, N(2)));
+      else if (node.op === "^") {
+        if (node.r.type === "num") d = B("*", B("*", N(node.r.v), B("^", node.l, N(node.r.v - 1))), diffAst(node.l, v));
+        else d = B("*", node, B("+", B("*", diffAst(node.r, v), call("ln", [node.l])), B("/", B("*", node.r, diffAst(node.l, v)), node.l)));
+      }
+      break;
+    case "call": {
+      const u = node.args[0], du = diffAst(u, v);
+      if (node.fn === "sin") d = B("*", call("cos", [u]), du);
+      else if (node.fn === "cos") d = B("*", neg(call("sin", [u])), du);
+      else if (node.fn === "tan") d = B("/", du, B("^", call("cos", [u]), N(2)));
+      else if (node.fn === "exp") d = B("*", node, du);
+      else if (node.fn === "ln" || node.fn === "log") d = B("/", du, u);
+      else if (node.fn === "sqrt") d = B("/", du, B("*", N(2), node));
+      else if (node.fn === "asin") d = B("/", du, call("sqrt", [B("-", N(1), B("^", u, N(2)))]));
+      else if (node.fn === "acos") d = B("/", neg(du), call("sqrt", [B("-", N(1), B("^", u, N(2)))]));
+      else if (node.fn === "atan") d = B("/", du, B("+", N(1), B("^", u, N(2))));
+      else d = N(0);
+      break;
+    }
+    default: d = N(0);
+  }
+  return simplifyAst(d);
+}
+
+/* ============================================================================
+ * 3. LINEAR-TRIG SYMBOLIC EXPRESSION ENGINE (FOR 3x3 EULER & 4x4 MDH / HOM)
+ * ============================================================================ */
+// Represents sum of terms: [{ c: number, f: string[] }]
+// where each factor is sorted string: "L1", "cos(q1)", "sin(q1+q2)", etc.
+const Sym = {
+  zero: () => [],
+  one: () => [{ c: 1, f: [] }],
+  num: v => Math.abs(v) < 1e-11 ? [] : [{ c: v, f: [] }],
+  var: name => [{ c: 1, f: [name] }],
+
+  normAngle(ang) {
+    // Parse linear combo of variables + constant (in radians/deg handled before)
+    const terms = Sym.parseLinearAngle(ang);
+    return terms;
+  },
+  fmtAngleTerms(map) {
+    const keys = Object.keys(map).filter(k => k !== "_1" && Math.abs(map[k]) > 1e-10).sort();
+    const parts = [];
+    for (const k of keys) {
+      const c = map[k];
+      const absC = Math.abs(c);
+      const coef = Math.abs(absC - 1) < 1e-10 ? "" : fmtClean(absC, 3) + "*";
+      parts.push({ s: coef + k, neg: c < 0 });
+    }
+    const con = map._1 || 0;
+    if (Math.abs(con) > 1e-10) {
+      parts.push({ s: fmtClean(Math.abs(con), 3) + "°", neg: con < 0 });
+    }
+    if (!parts.length) return "0";
+    let out = "";
+    parts.forEach((p, i) => {
+      if (i === 0) out += (p.neg ? "-" : "") + p.s;
+      else out += (p.neg ? " - " : " + ") + p.s;
+    });
+    return out;
+  },
+  parseLinearAngle(str) {
+    const s = String(str || "0").replace(/\s+/g, "").replace(/−/g, "-").replace(/°/g, "");
+    const map = {};
+    if (!s || s === "0") return map;
+    const re = /([+\-]?)([0-9]*\.?[0-9]+)?\*?([a-zA-Z_αβγθφψω][a-zA-Z0-9_αβγθφψω]*)?/g;
+    let m;
+    while ((m = re.exec(s)) !== null) {
+      if (m[0] === "") break;
+      const sign = m[1] === "-" ? -1 : 1;
+      const numStr = m[2];
+      const id = m[3];
+      if (!numStr && !id) continue;
+      if (id === "pi") {
+        map._1 = (map._1 || 0) + sign * (numStr ? parseFloat(numStr) : 1) * 180;
+      } else if (id) {
+        map[id] = (map[id] || 0) + sign * (numStr ? parseFloat(numStr) : 1);
+      } else if (numStr) {
+        map._1 = (map._1 || 0) + sign * parseFloat(numStr);
+      }
+    }
+    return map;
+  },
+  addAngleMaps(a, b, signB = 1) {
+    const res = {};
+    const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+    for (const k of keys) {
+      const v = (a[k] || 0) + signB * (b[k] || 0);
+      if (Math.abs(v) > 1e-10) res[k] = v;
+    }
+    return res;
+  },
+  trigFromAngle(kind, angleStr) {
+    const map = Sym.parseLinearAngle(angleStr);
+    const vars = Object.keys(map).filter(k => k !== "_1");
+    if (!vars.length) {
+      const deg = map._1 || 0;
+      const rad = deg * Math.PI / 180;
+      const v = kind === "cos" ? Math.cos(rad) : Math.sin(rad);
+      return Sym.num(Math.abs(v) < 1e-11 ? 0 : (Math.abs(v - Math.round(v)) < 1e-11 ? Math.round(v) : v));
+    }
+    // Shift by multiples of 90° when exact constant offset is present
+    const con = map._1 || 0;
+    const mod = ((con % 360) + 360) % 360;
+    const canonical = (k2, mult) => {
+      delete map._1;
+      const keys = Object.keys(map).filter(k => k !== "_1").sort();
+      let sign = mult;
+      if (keys.length && map[keys[0]] < 0) {
+        for (const k of Object.keys(map)) map[k] = -map[k];
+        if (k2 === "sin") sign = -sign;
+      }
+      return [{ c: sign, f: [`${k2}(${Sym.fmtAngleTerms(map)})`] }];
+    };
+    if (Math.abs(mod) < 1e-9 || Math.abs(mod - 360) < 1e-9) return canonical(kind, 1);
+    if (Math.abs(mod - 180) < 1e-9) return canonical(kind, -1);
+    if (Math.abs(mod - 90) < 1e-9) return kind === "cos" ? canonical("sin", -1) : canonical("cos", 1);
+    if (Math.abs(mod - 270) < 1e-9) return kind === "cos" ? canonical("sin", 1) : canonical("cos", -1);
+    // Flip overall negative leading var for canonical form: cos(-x)=cos(x), sin(-x)=-sin(x)
+    const keys = Object.keys(map).filter(k => k !== "_1").sort();
+    let sign = 1;
+    if (keys.length && map[keys[0]] < 0) {
+      for (const k of Object.keys(map)) map[k] = -map[k];
+      if (kind === "sin") sign = -1;
+    }
+    return [{ c: sign, f: [`${kind}(${Sym.fmtAngleTerms(map)})`] }];
+  },
+  cos(ang) { return Sym.trigFromAngle("cos", ang); },
+  sin(ang) { return Sym.trigFromAngle("sin", ang); },
+
+  fromSimple(str) {
+    const s = String(str || "0").trim();
+    if (!s || s === "0") return [];
+    const n = Number(s);
+    if (Number.isFinite(n)) return Sym.num(n);
+    const terms = [];
+    const cleaned = s.replace(/\s+/g, "").replace(/−/g, "-");
+    const parts = cleaned.replace(/(?<=[^*+\-/^])-/g, "+-").split("+").filter(Boolean);
+    for (const p of parts) {
+      const facs = p.split("*").filter(Boolean);
+      let c = 1;
+      const f = [];
+      for (let fc of facs) {
+        if (fc.startsWith("-")) { c = -c; fc = fc.slice(1); }
+        if (!fc) continue;
+        const nv = Number(fc);
+        if (Number.isFinite(nv)) c *= nv;
+        else f.push(fc);
+      }
+      if (Math.abs(c) > 1e-11) terms.push({ c, f: f.sort() });
+    }
+    return Sym.simplify(terms);
+  },
+
+  clean(terms) {
+    const map = new Map();
+    for (const t of terms) {
+      if (Math.abs(t.c) < 1e-11) continue;
+      const f = [...t.f].sort();
+      const key = f.join("|");
+      const prev = map.get(key);
+      if (prev) prev.c += t.c;
+      else map.set(key, { c: t.c, f });
+    }
+    return Array.from(map.values()).filter(t => Math.abs(t.c) > 1e-11);
+  },
+
+  add(a, b) { return Sym.simplify([...a, ...b]); },
+  sub(a, b) { return Sym.simplify([...a, ...b.map(t => ({ c: -t.c, f: t.f }))]); },
+  neg(a) { return a.map(t => ({ c: -t.c, f: t.f })); },
+  mul(a, b) {
+    const out = [];
+    for (const ta of a) {
+      for (const tb of b) {
+        out.push({ c: ta.c * tb.c, f: [...ta.f, ...tb.f].sort() });
+      }
+    }
+    return Sym.simplify(out);
+  },
+
+  simplify(rawTerms) {
+    let terms = Sym.clean(rawTerms);
+    let changed = true;
+    let guard = 0;
+    const isTrig = s => (s.startsWith("cos(") || s.startsWith("sin(")) && s.endsWith(")");
+    const parseTrig = s => ({ fn: s.slice(0, 3), ang: s.slice(4, -1) });
+
+    while (changed && guard++ < 12) {
+      changed = false;
+      // 1) sin(A)^2 + cos(A)^2 -> 1
+      for (let i = 0; i < terms.length && !changed; i++) {
+        for (let j = i + 1; j < terms.length && !changed; j++) {
+          const ti = terms[i], tj = terms[j];
+          if (Math.abs(ti.c - tj.c) > 1e-10) continue;
+          if (ti.f.length !== tj.f.length) continue;
+          // Find difference
+          const ci = new Map(), cj = new Map();
+          ti.f.forEach(x => ci.set(x, (ci.get(x) || 0) + 1));
+          tj.f.forEach(x => cj.set(x, (cj.get(x) || 0) + 1));
+          const keys = new Set([...ci.keys(), ...cj.keys()]);
+          const dI = [], dJ = [], common = [];
+          for (const k of keys) {
+            const a = ci.get(k) || 0, b = cj.get(k) || 0;
+            const m = Math.min(a, b);
+            for (let r = 0; r < m; r++) common.push(k);
+            for (let r = m; r < a; r++) dI.push(k);
+            for (let r = m; r < b; r++) dJ.push(k);
+          }
+          if (dI.length === 2 && dJ.length === 2 && dI[0] === dI[1] && dJ[0] === dJ[1] && isTrig(dI[0]) && isTrig(dJ[0])) {
+            const pi = parseTrig(dI[0]), pj = parseTrig(dJ[0]);
+            if (pi.ang === pj.ang && pi.fn !== pj.fn) {
+              terms[i] = { c: ti.c, f: common };
+              terms.splice(j, 1);
+              changed = true;
+            }
+          }
+        }
+      }
+      if (changed) { terms = Sym.clean(terms); continue; }
+
+      // 2) Angle addition / subtraction identities
+      for (let i = 0; i < terms.length && !changed; i++) {
+        for (let j = i + 1; j < terms.length && !changed; j++) {
+          const ti = terms[i], tj = terms[j];
+          if (Math.abs(Math.abs(ti.c) - Math.abs(tj.c)) > 1e-10) continue;
+          const ci = new Map(), cj = new Map();
+          ti.f.forEach(x => ci.set(x, (ci.get(x) || 0) + 1));
+          tj.f.forEach(x => cj.set(x, (cj.get(x) || 0) + 1));
+          const keys = new Set([...ci.keys(), ...cj.keys()]);
+          const dI = [], dJ = [], common = [];
+          for (const k of keys) {
+            const a = ci.get(k) || 0, b = cj.get(k) || 0;
+            const m = Math.min(a, b);
+            for (let r = 0; r < m; r++) common.push(k);
+            for (let r = m; r < a; r++) dI.push(k);
+            for (let r = m; r < b; r++) dJ.push(k);
+          }
+          if (dI.length === 2 && dJ.length === 2 && dI.every(isTrig) && dJ.every(isTrig)) {
+            const p1 = parseTrig(dI[0]), p2 = parseTrig(dI[1]);
+            const q1 = parseTrig(dJ[0]), q2 = parseTrig(dJ[1]);
+            const sameSet = (a1, a2, b1, b2) => (a1 === b1 && a2 === b2) || (a1 === b2 && a2 === b1);
+            if (!sameSet(p1.ang, p2.ang, q1.ang, q2.ang)) continue;
+            const A = p1.ang, B = p2.ang;
+            const mapA = Sym.parseLinearAngle(A), mapB = Sym.parseLinearAngle(B);
+            const sameSign = ti.c * tj.c > 0;
+            // cos(A)cos(B) ± sin(A)sin(B) = cos(A ∓ B)
+            if (p1.fn === "cos" && p2.fn === "cos" && q1.fn === "sin" && q2.fn === "sin") {
+              const ang = Sym.fmtAngleTerms(Sym.addAngleMaps(mapA, mapB, sameSign ? -1 : 1));
+              const resArr = Sym.cos(ang);
+              if (!resArr.length) {
+                terms.splice(j, 1); terms.splice(i, 1);
+              } else {
+                terms[i] = { c: ti.c * resArr[0].c, f: [...common, ...resArr[0].f] };
+                terms.splice(j, 1);
+              }
+              changed = true;
+            } else if (p1.fn === "sin" && p2.fn === "sin" && q1.fn === "cos" && q2.fn === "cos") {
+              const ang = Sym.fmtAngleTerms(Sym.addAngleMaps(mapA, mapB, sameSign ? -1 : 1));
+              const resArr = Sym.cos(ang);
+              if (!resArr.length) {
+                terms.splice(j, 1); terms.splice(i, 1);
+              } else {
+                terms[i] = { c: tj.c * resArr[0].c, f: [...common, ...resArr[0].f] };
+                terms.splice(j, 1);
+              }
+              changed = true;
+            } else if (
+              ((p1.fn === "sin" && p2.fn === "cos") || (p1.fn === "cos" && p2.fn === "sin")) &&
+              ((q1.fn === "sin" && q2.fn === "cos") || (q1.fn === "cos" && q2.fn === "sin"))
+            ) {
+              // Align so u carries sin in ti and cos in tj
+              const u = p1.fn === "sin" ? p1.ang : p2.ang;
+              const v = p1.fn === "cos" ? p1.ang : p2.ang;
+              const uq = q1.fn === "sin" ? q1.ang : q2.ang;
+              if (u === uq) continue;
+              const mu = Sym.parseLinearAngle(u), mv = Sym.parseLinearAngle(v);
+              const ang = Sym.fmtAngleTerms(Sym.addAngleMaps(mu, mv, sameSign ? 1 : -1));
+              const resArr = Sym.sin(ang);
+              if (!resArr.length) {
+                terms.splice(j, 1); terms.splice(i, 1);
+              } else {
+                terms[i] = { c: ti.c * resArr[0].c, f: [...common, ...resArr[0].f] };
+                terms.splice(j, 1);
+              }
+              changed = true;
+            }
+          }
+        }
+      }
+      if (changed) terms = Sym.clean(terms);
+    }
+    return terms;
+  },
+
+  toStr(terms, prettyTrig = true) {
+    if (!terms || !terms.length) return "0";
+    let out = "";
+    terms.forEach((t, i) => {
+      const neg = t.c < 0;
+      const absC = Math.abs(t.c);
+      const isOne = Math.abs(absC - 1) < 1e-10;
+      const fStr = t.f.map(x => prettyTrig ? x.replace(/cos\(/g, "c(").replace(/sin\(/g, "s(") : x).join("·");
+      let piece = "";
+      if (!fStr) piece = fmtClean(absC, 4);
+      else if (isOne) piece = fStr;
+      else piece = fmtClean(absC, 4) + "·" + fStr;
+      if (i === 0) out += (neg ? "-" : "") + piece;
+      else out += (neg ? " - " : " + ") + piece;
+    });
+    return out;
+  },
+
+  toLatex(terms) {
+    if (!terms || !terms.length) return "0";
+    let out = "";
+    terms.forEach((t, i) => {
+      const neg = t.c < 0;
+      const absC = Math.abs(t.c);
+      const isOne = Math.abs(absC - 1) < 1e-10;
+      const fStr = t.f.map(x => x
+        .replace(/cos\(/g, "\\cos(")
+        .replace(/sin\(/g, "\\sin(")
+        .replace(/α/g, "\\alpha").replace(/β/g, "\\beta").replace(/γ/g, "\\gamma")
+        .replace(/θ/g, "\\theta").replace(/φ/g, "\\phi").replace(/ψ/g, "\\psi").replace(/ω/g, "\\omega")
+      ).join(" ");
+      let piece = !fStr ? fmtClean(absC, 4) : (isOne ? fStr : fmtClean(absC, 4) + " " + fStr);
+      if (i === 0) out += (neg ? "-" : "") + piece;
+      else out += (neg ? " - " : " + ") + piece;
+    });
+    return out;
+  },
+
+  evalTerms(terms, envDeg) {
+    let sum = 0;
+    for (const t of terms) {
+      let prod = t.c;
+      for (const f of t.f) {
+        if (f.startsWith("cos(") && f.endsWith(")")) {
+          const angDeg = evalAngleLinear(f.slice(4, -1), envDeg);
+          prod *= Math.cos(angDeg * Math.PI / 180);
+        } else if (f.startsWith("sin(") && f.endsWith(")")) {
+          const angDeg = evalAngleLinear(f.slice(4, -1), envDeg);
+          prod *= Math.sin(angDeg * Math.PI / 180);
+        } else {
+          prod *= (envDeg[f] !== undefined ? envDeg[f] : 0);
+        }
+      }
+      sum += prod;
+    }
+    return sum;
+  },
+
+  collectSymbols(mat) {
+    const angles = new Set(), lengths = new Set();
+    for (const row of mat) {
+      for (const cell of row) {
+        for (const t of cell) {
+          for (const f of t.f) {
+            if ((f.startsWith("cos(") || f.startsWith("sin(")) && f.endsWith(")")) {
+              const map = Sym.parseLinearAngle(f.slice(4, -1));
+              Object.keys(map).filter(k => k !== "_1").forEach(k => angles.add(k));
+            } else {
+              lengths.add(f);
+            }
+          }
+        }
+      }
+    }
+    return { angles: Array.from(angles).sort(), lengths: Array.from(lengths).sort() };
+  }
+};
+
+function evalAngleLinear(str, envDeg) {
+  const map = Sym.parseLinearAngle(str);
+  let sum = map._1 || 0;
+  for (const k of Object.keys(map)) {
+    if (k === "_1") continue;
+    sum += map[k] * (envDeg[k] !== undefined ? envDeg[k] : 0);
+  }
+  return sum;
+}
+
+function symMatMul(A, B) {
+  const m = A.length, k = A[0].length, n = B[0].length;
+  const C = Array.from({ length: m }, () => Array.from({ length: n }, () => []));
+  for (let i = 0; i < m; i++) {
+    for (let j = 0; j < n; j++) {
+      let acc = [];
+      for (let p = 0; p < k; p++) {
+        if (!A[i][p].length || !B[p][j].length) continue;
+        acc = Sym.add(acc, Sym.mul(A[i][p], B[p][j]));
+      }
+      C[i][j] = Sym.simplify(acc);
+    }
+  }
+  return C;
+}
+
+function symEye(n) {
+  return Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => i === j ? Sym.one() : Sym.zero()));
+}
+
+function evalSymMat(M, env) {
+  return M.map(row => row.map(cell => Sym.evalTerms(cell, env)));
+}
+
+/* ============================================================================
+ * 4. NUMERIC LINEAR ALGEBRA & 3D ROTATION HELPERS
+ * ============================================================================ */
+function matMul(A, B) {
+  const m = A.length, k = A[0].length, n = B[0].length;
+  const C = Array.from({ length: m }, () => Array(n).fill(0));
+  for (let i = 0; i < m; i++)
+    for (let j = 0; j < n; j++)
+      for (let p = 0; p < k; p++)
+        C[i][j] += A[i][p] * B[p][j];
+  return C;
+}
+function matT(A) {
+  return A[0].map((_, j) => A.map(r => r[j]));
+}
+function det3(M) {
+  return (
+    M[0][0] * (M[1][1] * M[2][2] - M[1][2] * M[2][1]) -
+    M[0][1] * (M[1][0] * M[2][2] - M[1][2] * M[2][0]) +
+    M[0][2] * (M[1][0] * M[2][1] - M[1][1] * M[2][0])
+  );
+}
+function detN(M) {
+  const n = M.length;
+  if (n === 1) return M[0][0];
+  if (n === 2) return M[0][0] * M[1][1] - M[0][1] * M[1][0];
+  if (n === 3) return det3(M);
+  const A = M.map(r => r.slice());
+  let det = 1;
+  for (let i = 0; i < n; i++) {
+    let piv = i;
+    for (let r = i + 1; r < n; r++) if (Math.abs(A[r][i]) > Math.abs(A[piv][i])) piv = r;
+    if (Math.abs(A[piv][i]) < 1e-14) return 0;
+    if (piv !== i) { [A[i], A[piv]] = [A[piv], A[i]]; det = -det; }
+    det *= A[i][i];
+    for (let r = i + 1; r < n; r++) {
+      const f = A[r][i] / A[i][i];
+      for (let c = i; c < n; c++) A[r][c] -= f * A[i][c];
+    }
+  }
+  return det;
+}
+function solveLinear(A, b) {
+  const n = A.length;
+  const M = A.map((r, i) => [...r, b[i]]);
+  for (let i = 0; i < n; i++) {
+    let piv = i;
+    for (let r = i + 1; r < n; r++) if (Math.abs(M[r][i]) > Math.abs(M[piv][i])) piv = r;
+    if (Math.abs(M[piv][i]) < 1e-12) return null;
+    if (piv !== i) [M[i], M[piv]] = [M[piv], M[i]];
+    const d = M[i][i];
+    for (let c = i; c <= n; c++) M[i][c] /= d;
+    for (let r = 0; r < n; r++) {
+      if (r === i) continue;
+      const f = M[r][i];
+      for (let c = i; c <= n; c++) M[r][c] -= f * M[i][c];
+    }
+  }
+  return M.map(r => r[n]);
+}
+function invMat(A) {
+  const n = A.length;
+  const cols = [];
+  for (let j = 0; j < n; j++) {
+    const e = Array(n).fill(0); e[j] = 1;
+    const x = solveLinear(A, e);
+    if (!x) return null;
+    cols.push(x);
+  }
+  return matT(cols);
+}
+function pinvSolve(J, xd) {
+  const m = J.length, n = J[0].length;
+  if (m === n) {
+    const x = solveLinear(J, xd);
+    if (x) return x;
+  }
+  // Normal equations with tiny Tikhonov damping if needed
+  const JT = matT(J);
+  if (m < n) {
+    const G = matMul(J, JT);
+    for (let i = 0; i < m; i++) G[i][i] += 1e-12;
+    const y = solveLinear(G, xd);
+    return y ? JT.map(r => r.reduce((s, v, k) => s + v * y[k], 0)) : null;
+  } else {
+    const G = matMul(JT, J);
+    for (let i = 0; i < n; i++) G[i][i] += 1e-12;
+    const rhs = JT.map(r => r.reduce((s, v, k) => s + v * xd[k], 0));
+    return solveLinear(G, rhs);
+  }
+}
+
+function norm3(v) { return Math.hypot(v[0], v[1], v[2]); }
+function unit3(v) { const n = norm3(v); return n < 1e-14 ? [1, 0, 0] : [v[0] / n, v[1] / n, v[2] / n]; }
+
+function numRx(r) { const c = Math.cos(r), s = Math.sin(r); return [[1, 0, 0], [0, c, -s], [0, s, c]]; }
+function numRy(r) { const c = Math.cos(r), s = Math.sin(r); return [[c, 0, s], [0, 1, 0], [-s, 0, c]]; }
+function numRz(r) { const c = Math.cos(r), s = Math.sin(r); return [[c, -s, 0], [s, c, 0], [0, 0, 1]]; }
+const NUM_ROT = { X: numRx, Y: numRy, Z: numRz };
+
+function symRx(a) { const c = Sym.cos(a), s = Sym.sin(a); return [[Sym.one(), Sym.zero(), Sym.zero()], [Sym.zero(), c, Sym.neg(s)], [Sym.zero(), s, c]]; }
+function symRy(a) { const c = Sym.cos(a), s = Sym.sin(a); return [[c, Sym.zero(), s], [Sym.zero(), Sym.one(), Sym.zero()], [Sym.neg(s), Sym.zero(), c]]; }
+function symRz(a) { const c = Sym.cos(a), s = Sym.sin(a); return [[c, Sym.neg(s), Sym.zero()], [s, c, Sym.zero()], [Sym.zero(), Sym.zero(), Sym.one()]]; }
+const SYM_ROT = { X: symRx, Y: symRy, Z: symRz };
+
+function axisAngleToRot(axis, thetaRad) {
+  const w = unit3(axis);
+  const s = Math.sin(thetaRad), c = Math.cos(thetaRad), v = 1 - c;
+  const K = [[0, -w[2], w[1]], [w[2], 0, -w[0]], [-w[1], w[0], 0]];
+  const K2 = matMul(K, K);
+  const I = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  return I.map((row, i) => row.map((val, j) => val + s * K[i][j] + v * K2[i][j]));
+}
+
+function rotToAxisAngle(R, tol = 1e-7) {
+  const tr = R[0][0] + R[1][1] + R[2][2];
+  const cosT = Math.max(-1, Math.min(1, (tr - 1) / 2));
+  const theta = Math.acos(cosT);
+  if (Math.abs(theta) < tol) return { axis: [1, 0, 0], theta: 0 };
+  if (Math.abs(Math.PI - theta) < tol) {
+    // Column of (R + I) with largest norm
+    const M = [[R[0][0] + 1, R[0][1], R[0][2]], [R[1][0], R[1][1] + 1, R[1][2]], [R[2][0], R[2][1], R[2][2] + 1]];
+    let best = 0, bestN = -1;
+    for (let j = 0; j < 3; j++) {
+      const n = Math.hypot(M[0][j], M[1][j], M[2][j]);
+      if (n > bestN) { bestN = n; best = j; }
+    }
+    return { axis: [M[0][best] / bestN, M[1][best] / bestN, M[2][best] / bestN], theta: Math.PI };
+  }
+  const s2 = 2 * Math.sin(theta);
+  return {
+    axis: unit3([(R[2][1] - R[1][2]) / s2, (R[0][2] - R[2][0]) / s2, (R[1][0] - R[0][1]) / s2]),
+    theta
+  };
+}
+
+function axisAngleToQuat(axis, thetaRad) {
+  const w = unit3(axis);
+  const h = thetaRad / 2, s = Math.sin(h);
+  return [Math.cos(h), w[0] * s, w[1] * s, w[2] * s];
+}
+
+function quatToRot(q) {
+  const n = Math.hypot(q[0], q[1], q[2], q[3]) || 1;
+  const [e0, e1, e2, e3] = q.map(x => x / n);
+  return [
+    [1 - 2 * (e2 * e2 + e3 * e3), 2 * (e1 * e2 - e0 * e3), 2 * (e1 * e3 + e0 * e2)],
+    [2 * (e1 * e2 + e0 * e3), 1 - 2 * (e1 * e1 + e3 * e3), 2 * (e2 * e3 - e0 * e1)],
+    [2 * (e1 * e3 - e0 * e2), 2 * (e2 * e3 + e0 * e1), 1 - 2 * (e1 * e1 + e2 * e2)],
+  ];
+}
+
+function rotToQuat(R) {
+  const tr = R[0][0] + R[1][1] + R[2][2];
+  let e0, e1, e2, e3, s;
+  if (tr > 0) {
+    s = 2 * Math.sqrt(tr + 1);
+    e0 = 0.25 * s; e1 = (R[2][1] - R[1][2]) / s; e2 = (R[0][2] - R[2][0]) / s; e3 = (R[1][0] - R[0][1]) / s;
+  } else if (R[0][0] > R[1][1] && R[0][0] > R[2][2]) {
+    s = 2 * Math.sqrt(1 + R[0][0] - R[1][1] - R[2][2]);
+    e0 = (R[2][1] - R[1][2]) / s; e1 = 0.25 * s; e2 = (R[0][1] + R[1][0]) / s; e3 = (R[0][2] + R[2][0]) / s;
+  } else if (R[1][1] > R[2][2]) {
+    s = 2 * Math.sqrt(1 + R[1][1] - R[0][0] - R[2][2]);
+    e0 = (R[0][2] - R[2][0]) / s; e1 = (R[0][1] + R[1][0]) / s; e2 = 0.25 * s; e3 = (R[1][2] + R[2][1]) / s;
+  } else {
+    s = 2 * Math.sqrt(1 + R[2][2] - R[0][0] - R[1][1]);
+    e0 = (R[1][0] - R[0][1]) / s; e1 = (R[0][2] + R[2][0]) / s; e2 = (R[1][2] + R[2][1]) / s; e3 = 0.25 * s;
+  }
+  const n = Math.hypot(e0, e1, e2, e3) || 1;
+  return [e0 / n, e1 / n, e2 / n, e3 / n];
+}
+
+function maxAbsDiff(A, B) {
+  let mx = 0;
+  for (let i = 0; i < A.length; i++)
+    for (let j = 0; j < A[0].length; j++)
+      mx = Math.max(mx, Math.abs(A[i][j] - B[i][j]));
+  return mx;
+}
+function normRad(a) { return ((a + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; }
+
+/* ============================================================================
+ * 5. SIMPLE 3D CAMERA PROJECTION HELPER (FOR CANVAS)
+ * ============================================================================ */
+function make3DCam(canvas, yaw = 0.72, pitch = 0.45, scale = 1.0) {
+  const cam = { yaw, pitch, scale, drag: false, lx: 0, ly: 0, onChange: null };
+  canvas.addEventListener("pointerdown", e => {
+    cam.drag = true; cam.lx = e.clientX; cam.ly = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!cam.drag) return;
+    cam.yaw -= (e.clientX - cam.lx) * 0.011;
+    cam.pitch = Math.max(-1.45, Math.min(1.45, cam.pitch + (e.clientY - cam.ly) * 0.011));
+    cam.lx = e.clientX; cam.ly = e.clientY;
+    if (cam.onChange) cam.onChange();
+  });
+  canvas.addEventListener("pointerup", () => { cam.drag = false; });
+  canvas.addEventListener("wheel", e => {
+    e.preventDefault();
+    cam.scale = Math.max(0.3, Math.min(4.0, cam.scale * (e.deltaY > 0 ? 0.9 : 1.1)));
+    if (cam.onChange) cam.onChange();
+  }, { passive: false });
+  cam.project = (p, w, h, baseRadius = 1.4) => {
+    // Z-up right-handed world coordinates
+    const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const x1 = -sy * p[0] + cy * p[1];
+    const y1 = -cy * p[0] - sy * p[1];
+    const z1 = p[2];
+    const y2 = cp * y1 - sp * z1;
+    const z2 = sp * y1 + cp * z1;
+    const pxScale = (Math.min(w, h) * 0.36 * cam.scale) / baseRadius;
+    const persp = 1 / (1 + y2 * 0.08 / baseRadius);
+    return [w * 0.5 + x1 * pxScale * persp, h * 0.55 - z2 * pxScale * persp, y2];
+  };
+  return cam;
+}
+
+function drawArrow2D(ctx, p0, p1, color, width = 2, dashed = false, label = "") {
+  ctx.save();
+  ctx.strokeStyle = color; ctx.fillStyle = color;
+  ctx.lineWidth = width;
+  if (dashed) ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+  ctx.setLineDash([]);
+  const dx = p1[0] - p0[0], dy = p1[1] - p0[1];
+  const len = Math.hypot(dx, dy);
+  if (len > 8 && !dashed) {
+    const ux = dx / len, uy = dy / len;
+    ctx.beginPath();
+    ctx.moveTo(p1[0], p1[1]);
+    ctx.lineTo(p1[0] - ux * 8 - uy * 3.5, p1[1] - uy * 8 + ux * 3.5);
+    ctx.lineTo(p1[0] - ux * 8 + uy * 3.5, p1[1] - uy * 8 - ux * 3.5);
+    ctx.closePath(); ctx.fill();
+  }
+  if (label) {
+    ctx.font = "bold 11.5px " + cssVar("--font-mono");
+    ctx.fillText(label, p1[0] + 5, p1[1] + 4);
+  }
+  ctx.restore();
+}
+
+/* ============================================================================
+ * 6. MODULE 1: ORIENTIERUNG, ROTATIONEN & QUATERNIONEN
+ * ============================================================================ */
+let lastOriR = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+let lastOriLatex = "";
+let lastOriPlain = "";
+const oriCam = make3DCam($("#ori-canvas"), 0.72, 0.42, 1.0);
+oriCam.onChange = drawOriCanvas;
+
+function drawOriCanvas() {
+  const cv = $("#ori-canvas");
+  if (!cv) return;
+  const ctx = cv.getContext("2d");
+  const w = cv.width, h = cv.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const O = oriCam.project([0, 0, 0], w, h, 1.25);
+  // Base grid circle in XY plane
+  ctx.save();
+  ctx.strokeStyle = cssVar("--border");
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 0; i <= 48; i++) {
+    const a = (i / 48) * Math.PI * 2;
+    const p = oriCam.project([Math.cos(a), Math.sin(a), 0], w, h, 1.25);
+    if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+  }
+  ctx.stroke();
+  ctx.restore();
+
+  const cx = cssVar("--axis-x"), cy = cssVar("--axis-y"), cz = cssVar("--axis-z");
+  drawArrow2D(ctx, O, oriCam.project([0.95, 0, 0], w, h, 1.25), cx, 1.4, true, "x₀");
+  drawArrow2D(ctx, O, oriCam.project([0, 0.95, 0], w, h, 1.25), cy, 1.4, true, "y₀");
+  drawArrow2D(ctx, O, oriCam.project([0, 0, 0.95], w, h, 1.25), cz, 1.4, true, "z₀");
+
+  const col = j => [lastOriR[0][j], lastOriR[1][j], lastOriR[2][j]];
+  drawArrow2D(ctx, O, oriCam.project(col(0), w, h, 1.25), cx, 2.8, false, "x₁");
+  drawArrow2D(ctx, O, oriCam.project(col(1), w, h, 1.25), cy, 2.8, false, "y₁");
+  drawArrow2D(ctx, O, oriCam.project(col(2), w, h, 1.25), cz, 2.8, false, "z₁");
+}
+
+function runOriEuler() {
+  const a1 = $("#ori-ax1").value, a2 = $("#ori-ax2").value, a3 = $("#ori-ax3").value;
+  const mode = $("#ori-mode").value;
+  const n1 = $("#ori-n1").value.trim() || "α";
+  const n2 = $("#ori-n2").value.trim() || "β";
+  const n3 = $("#ori-n3").value.trim() || "γ";
+  const v1 = (parseFloat($("#ori-v1").value) || 0) * Math.PI / 180;
+  const v2 = (parseFloat($("#ori-v2").value) || 0) * Math.PI / 180;
+  const v3 = (parseFloat($("#ori-v3").value) || 0) * Math.PI / 180;
+
+  const R1 = SYM_ROT[a1](n1), R2 = SYM_ROT[a2](n2), R3 = SYM_ROT[a3](n3);
+  let inter, Rges, interLabel, orderLabel;
+  if (mode === "intr") {
+    inter = symMatMul(R1, R2);
+    Rges = symMatMul(inter, R3);
+    interLabel = `Zwischenschritt: R_${a1}(${n1}) · R_${a2}(${n2})`;
+    orderLabel = `${a1}-${a2}-${a3} intrinsisch`;
+    lastOriR = matMul(matMul(NUM_ROT[a1](v1), NUM_ROT[a2](v2)), NUM_ROT[a3](v3));
+  } else {
+    inter = symMatMul(R3, R2);
+    Rges = symMatMul(inter, R1);
+    interLabel = `Zwischenschritt: R_${a3}(${n3}) · R_${a2}(${n2})`;
+    orderLabel = `${a1}-${a2}-${a3} extrinsisch`;
+    lastOriR = matMul(matMul(NUM_ROT[a3](v3), NUM_ROT[a2](v2)), NUM_ROT[a1](v1));
+  }
+
+  $("#ori-order-label").textContent = orderLabel;
+  $("#ori-sym-step").textContent = interLabel;
+  $("#ori-inter-wrap").innerHTML = renderMatrix(inter.map(r => r.map(c => Sym.toStr(c, true))), "mat-3");
+  $("#ori-final-wrap").innerHTML = renderMatrix(Rges.map(r => r.map(c => Sym.toStr(c, true))), "mat-3");
+
+  lastOriPlain = Rges.map(r => r.map(c => Sym.toStr(c, false)).join(" , ")).join("\n");
+  lastOriLatex = "\\begin{bmatrix}\n" + Rges.map(r => "  " + r.map(c => Sym.toLatex(c)).join(" & ")).join(" \\\\\n") + "\n\\end{bmatrix}";
+  $("#ori-latex-out").textContent = lastOriLatex;
+
+  $("#ori-num-wrap").innerHTML = renderNumMatrix(lastOriR, 4);
+  $("#ori-num-det").textContent = `det(R) = ${fmt(det3(lastOriR), 6)}`;
+
+  const { axis, theta } = rotToAxisAngle(lastOriR);
+  const q = rotToQuat(lastOriR);
+  $("#ori-num-kpis").innerHTML = `
+    <div class="kpi"><div class="kpi-label">Drehwinkel θ</div><div class="kpi-val">${fmt(theta * 180 / Math.PI, 2)}°</div></div>
+    <div class="kpi"><div class="kpi-label">Drehachse w</div><div class="kpi-val">[${axis.map(x => fmtClean(x, 3)).join(", ")}]</div></div>
+    <div class="kpi"><div class="kpi-label">Quaternion [ε₀..ε₃]</div><div class="kpi-val" style="font-size:12.5px;">[${q.map(x => fmtClean(x, 4)).join(", ")}]</div></div>
+  `;
+  drawOriCanvas();
+}
+
+$("#ori-preset").addEventListener("change", e => {
+  if (!e.target.value) return;
+  const [seq, mode] = e.target.value.split("|");
+  $("#ori-ax1").value = seq[0]; $("#ori-ax2").value = seq[1]; $("#ori-ax3").value = seq[2];
+  $("#ori-mode").value = mode;
+  runOriEuler();
+});
+["ori-ax1", "ori-ax2", "ori-ax3", "ori-mode", "ori-n1", "ori-n2", "ori-n3", "ori-v1", "ori-v2", "ori-v3"]
+  .forEach(id => $(`#${id}`).addEventListener("input", runOriEuler));
+$("#ori-euler-calc").addEventListener("click", runOriEuler);
+$("#ori-euler-copy-latex").addEventListener("click", () => copyText(lastOriLatex, "LaTeX kopiert!"));
+$("#ori-euler-copy-txt").addEventListener("click", () => copyText(lastOriPlain, "Matrix-Text kopiert!"));
+
+// Tab 1.2: Orthonormal check
+function toggleChkMode() {
+  const cols = $("#chk-mode").value === "cols";
+  $("#chk-cols-box").style.display = cols ? "block" : "none";
+  $("#chk-mat-box").style.display = cols ? "none" : "block";
+}
+$("#chk-mode").addEventListener("change", () => { toggleChkMode(); runOriCheck(); });
+$("#chk-preset").addEventListener("change", e => {
+  const v = e.target.value; if (!v) return;
+  $("#chk-mode").value = "cols"; toggleChkMode();
+  const map = {
+    rot90x: [[1, 0, 0], [0, 0, 1], [0, -1, 0]],
+    rot90y: [[0, 0, -1], [0, 1, 0], [1, 0, 0]],
+    rot90z: [[0, 1, 0], [-1, 0, 0], [0, 0, 1]],
+    bad: [[1, 0, 0], [0, 1, 0], [0, 0, -1]],
+  }[v];
+  if (!map) return;
+  ["x", "y", "z"].forEach((ax, j) => [0, 1, 2].forEach(i => { $(`#chk-${ax}${i}`).value = map[j][i]; }));
+  runOriCheck();
+});
+function runOriCheck() {
+  let R;
+  if ($("#chk-mode").value === "cols") {
+    const g = id => parseFloat($(`#${id}`).value) || 0;
+    R = [
+      [g("chk-x0"), g("chk-y0"), g("chk-z0")],
+      [g("chk-x1"), g("chk-y1"), g("chk-z1")],
+      [g("chk-x2"), g("chk-y2"), g("chk-z2")],
+    ];
+  } else {
+    const g = id => parseFloat($(`#${id}`).value) || 0;
+    R = [
+      [g("chk-m00"), g("chk-m01"), g("chk-m02")],
+      [g("chk-m10"), g("chk-m11"), g("chk-m12")],
+      [g("chk-m20"), g("chk-m21"), g("chk-m22")],
+    ];
+  }
+  const tol = 1e-6;
+  const lens = [0, 1, 2].map(j => Math.hypot(R[0][j], R[1][j], R[2][j]));
+  const lenOk = lens.every(l => Math.abs(l - 1) < tol);
+  const RtR = matMul(matT(R), R);
+  const I = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+  const orthoErr = maxAbsDiff(RtR, I);
+  const orthoOk = orthoErr < tol;
+  const d = det3(R);
+  const detOk = Math.abs(d - 1) < tol;
+  const ok = lenOk && orthoOk && detOk;
+
+  $("#chk-status").innerHTML = ok
+    ? `<div class="status status-ok">Gültige Rotationsmatrix R ∈ SO(3) (orthonormal &amp; Rechtssystem)</div>`
+    : `<div class="status status-err">KEINE gültige Rotationsmatrix! Prüfe Normen, Orthogonalität oder det(R) = +1.</div>`;
+  $("#chk-kpis").innerHTML = `
+    <div class="kpi"><div class="kpi-label">Spaltenlängen</div><div class="kpi-val ${lenOk ? "tag-ok" : "tag-err"}">[${lens.map(x => fmtClean(x, 4)).join(", ")}]</div></div>
+    <div class="kpi"><div class="kpi-label">max|RᵀR − I|</div><div class="kpi-val ${orthoOk ? "tag-ok" : "tag-err"}">${fmtSci(orthoErr)}</div></div>
+    <div class="kpi"><div class="kpi-label">det(R)</div><div class="kpi-val ${detOk ? "tag-ok" : "tag-err"}">${fmt(d, 6)}</div></div>
+  `;
+  $("#chk-mat-out").innerHTML = renderNumMatrix(R, 4);
+  $("#chk-rtr-out").innerHTML = renderNumMatrix(RtR, 4);
+  const { axis, theta } = rotToAxisAngle(R);
+  const q = rotToQuat(R);
+  $("#chk-dq-kpis").innerHTML = `
+    <div class="kpi"><div class="kpi-label">Drehwinkel θ</div><div class="kpi-val">${fmt(theta * 180 / Math.PI, 2)}° (${fmt(theta, 4)} rad)</div></div>
+    <div class="kpi"><div class="kpi-label">Drehachse w</div><div class="kpi-val">[${axis.map(x => fmtClean(x, 4)).join(", ")}]</div></div>
+    <div class="kpi"><div class="kpi-label">Quaternion [ε₀..ε₃]</div><div class="kpi-val" style="font-size:13px;">[${q.map(x => fmtClean(x, 5)).join(", ")}]</div></div>
+  `;
+}
+$("#chk-run").addEventListener("click", runOriCheck);
+
+// Tab 1.3: Axis-angle <-> Quat <-> Matrix
+function toggleDqSrc() {
+  const s = $("#dq-src").value;
+  $("#dq-axis-box").style.display = s === "axis" ? "block" : "none";
+  $("#dq-quat-box").style.display = s === "quat" ? "block" : "none";
+  $("#dq-mat-box").style.display = s === "mat" ? "block" : "none";
+}
+$("#dq-src").addEventListener("change", () => { toggleDqSrc(); runDq(); });
+$("#dq-edge-180").addEventListener("click", () => {
+  $("#dq-src").value = "axis"; toggleDqSrc();
+  $("#dq-wx").value = 0; $("#dq-wy").value = 1; $("#dq-wz").value = 0; $("#dq-th").value = 180;
+  runDq();
+});
+function runDq() {
+  const src = $("#dq-src").value;
+  const g = id => parseFloat($(`#${id}`).value) || 0;
+  let R;
+  if (src === "axis") {
+    const w = [g("dq-wx"), g("dq-wy"), g("dq-wz")];
+    if (norm3(w) < 1e-12) { $("#dq-err-status").innerHTML = `<div class="status status-err">Drehachse darf nicht der Nullvektor sein!</div>`; return; }
+    R = axisAngleToRot(w, g("dq-th") * Math.PI / 180);
+  } else if (src === "quat") {
+    const qIn = [g("dq-q0"), g("dq-q1"), g("dq-q2"), g("dq-q3")];
+    if (Math.hypot(...qIn) < 1e-12) { $("#dq-err-status").innerHTML = `<div class="status status-err">Quaternion darf nicht null sein!</div>`; return; }
+    R = quatToRot(qIn);
+  } else {
+    R = [
+      [g("dq-m00"), g("dq-m01"), g("dq-m02")],
+      [g("dq-m10"), g("dq-m11"), g("dq-m12")],
+      [g("dq-m20"), g("dq-m21"), g("dq-m22")],
+    ];
+  }
+  const { axis, theta } = rotToAxisAngle(R);
+  const q = rotToQuat(R);
+  const RfromQ = quatToRot(q);
+  const errQ = maxAbsDiff(R, RfromQ);
+  const errW = maxAbsDiff(R, axisAngleToRot(axis, theta));
+
+  $("#dq-kpis").innerHTML = `
+    <div class="kpi"><div class="kpi-label">Drehwinkel θ</div><div class="kpi-val">${fmt(theta * 180 / Math.PI, 3)}° (${fmt(theta, 5)} rad)</div></div>
+    <div class="kpi"><div class="kpi-label">Einheitsachse w</div><div class="kpi-val">[${axis.map(x => fmtClean(x, 5)).join(", ")}]</div></div>
+    <div class="kpi"><div class="kpi-label">Quaternion [ε₀, ε₁, ε₂, ε₃]</div><div class="kpi-val" style="font-size:13px;">[${q.map(x => fmtClean(x, 5)).join(", ")}]</div></div>
+    <div class="kpi"><div class="kpi-label">||q||</div><div class="kpi-val">${fmt(Math.hypot(...q), 6)}</div></div>
+  `;
+  $("#dq-mat-out").innerHTML = renderNumMatrix(R, 5);
+  $("#dq-err-status").innerHTML = (errQ < 1e-6 && errW < 1e-6)
+    ? `<div class="status status-ok">Rückrechnung OK • max|R − R(q)| = ${fmtSci(errQ)} • max|R − R(w,θ)| = ${fmtSci(errW)}</div>`
+    : `<div class="status status-warn">Abweichung: max|R − R(q)| = ${fmtSci(errQ)} (Eingabematrix möglicherweise nicht exakt orthonormal)</div>`;
+}
+$("#dq-run").addEventListener("click", runDq);
+
+// Tab 1.4: Test custom Euler inverse formula
+function seededRng(seed = 42) {
+  let s = seed >>> 0;
+  return () => { s = (1664525 * s + 1013904223) >>> 0; return s / 4294967296; };
+}
+function runInvTest() {
+  const seq = $("#inv-seq").value.toUpperCase().trim();
+  const mode = $("#inv-mode").value;
+  if (seq.length !== 3 || ![...seq].every(c => "XYZ".includes(c))) {
+    $("#inv-summary").innerHTML = `<div class="status status-err">Sequenz muss 3 Zeichen aus X, Y, Z sein (z. B. XYZ oder ZYX).</div>`;
+    return;
+  }
+  let ast1, ast2, ast3;
+  try {
+    ast1 = parseExpr($("#inv-f1").value);
+    ast2 = parseExpr($("#inv-f2").value);
+    ast3 = parseExpr($("#inv-f3").value);
+  } catch (e) {
+    $("#inv-summary").innerHTML = `<div class="status status-err">Formelfehler: ${escHtml(e.message)}</div>`;
+    return;
+  }
+  const fwd = (w1, w2, w3) => mode === "intr"
+    ? matMul(matMul(NUM_ROT[seq[0]](w1), NUM_ROT[seq[1]](w2)), NUM_ROT[seq[2]](w3))
+    : matMul(matMul(NUM_ROT[seq[2]](w3), NUM_ROT[seq[1]](w2)), NUM_ROT[seq[0]](w1));
+
+  const rng = seededRng(42);
+  let allOk = true;
+  let rows = "";
+  for (let i = 0; i < 6; i++) {
+    const w1 = (rng() * 2 - 1) * Math.PI;
+    const w2 = (rng() * 2 - 1) * 1.15;
+    const w3 = (rng() * 2 - 1) * Math.PI;
+    const R = fwd(w1, w2, w3);
+    const env = {
+      r11: R[0][0], r12: R[0][1], r13: R[0][2],
+      r21: R[1][0], r22: R[1][1], r23: R[1][2],
+      r31: R[2][0], r32: R[2][1], r33: R[2][2],
+    };
+    let r1, r2, r3, err = NaN, ok = false;
+    try {
+      r1 = evalAst(ast1, env);
+      r2 = evalAst(ast2, env);
+      r3 = evalAst(ast3, env);
+      const Rist = fwd(r1, r2, r3);
+      err = maxAbsDiff(R, Rist);
+      ok = Number.isFinite(err) && err < 1e-7;
+    } catch (e) {
+      ok = false;
+    }
+    allOk = allOk && ok;
+    const d = x => Number.isFinite(x) ? fmt(x * 180 / Math.PI, 1) : "—";
+    rows += `<tr>
+      <td>${i + 1}</td>
+      <td class="mono">(${d(w1)}, ${d(w2)}, ${d(w3)})°</td>
+      <td class="mono">(${d(r1)}, ${d(r2)}, ${d(r3)})°</td>
+      <td class="mono">${Number.isFinite(err) ? fmtSci(err) : "Fehler"}</td>
+      <td class="${ok ? "tag-ok" : "tag-err"}">${ok ? "OK" : "FEHLER"}</td>
+    </tr>`;
+  }
+  $("#inv-summary").innerHTML = allOk
+    ? `<div class="status status-ok">ALLE 6 TESTS OK — deine Rückrechnungsformel reproduziert R exakt!</div>`
+    : `<div class="status status-err">Mindestens ein Test weicht ab — prüfe Vorzeichen, r_ij-Indizes oder Winkelbereich (z. B. ±cos θ₂).</div>`;
+  $("#inv-table").innerHTML = `<table class="data"><thead><tr><th>#</th><th>Soll (°)</th><th>Ist (°)</th><th>max|ΔR|</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+$("#inv-run").addEventListener("click", runInvTest);
+
+/* ============================================================================
+ * 7. MODULE 2: HOMOGENE TRANSFORMATIONEN & MDH (CRAIG)
+ * ============================================================================ */
+let mdhRows = [
+  { alpha: "0", a: "0", theta: "q1", d: "L0" },
+  { alpha: "0", a: "L1", theta: "q2", d: "0" },
+  { alpha: "0", a: "L2", theta: "0", d: "q3" },
+];
+let homRows = [
+  { op: "Trans_z", val: "L0" },
+  { op: "Rot_z", val: "q1" },
+  { op: "Trans_x", val: "L1" },
+  { op: "Rot_z", val: "q2" },
+  { op: "Trans_x", val: "L2" },
+  { op: "Trans_z", val: "q3" },
+];
+let lastMdhSym = null;
+let lastHomSym = null;
+let mdhNumEnv = { q1: 25, q2: -40, q3: -0.25, L0: 1.0, L1: 0.7, L2: 0.5 };
+const kinCam = make3DCam($("#kin-canvas"), 0.78, 0.42, 1.0);
+kinCam.onChange = drawKinCanvas;
+$("#kin-reset-cam").addEventListener("click", () => { kinCam.yaw = 0.78; kinCam.pitch = 0.42; kinCam.scale = 1.0; drawKinCanvas(); });
+
+function symTmdh(alpha, a, theta, d) {
+  const ca = Sym.cos(alpha), sa = Sym.sin(alpha);
+  const ct = Sym.cos(theta), st = Sym.sin(theta);
+  const aS = Sym.fromSimple(a), dS = Sym.fromSimple(d);
+  return [
+    [ct, Sym.neg(st), Sym.zero(), aS],
+    [Sym.mul(st, ca), Sym.mul(ct, ca), Sym.neg(sa), Sym.neg(Sym.mul(dS, sa))],
+    [Sym.mul(st, sa), Sym.mul(ct, sa), ca, Sym.mul(dS, ca)],
+    [Sym.zero(), Sym.zero(), Sym.zero(), Sym.one()],
+  ];
+}
+function symTstep(op, val) {
+  const s = Sym.fromSimple(val);
+  const Z = Sym.zero, O = Sym.one;
+  if (op === "Trans_x") return [[O(), Z(), Z(), s], [Z(), O(), Z(), Z()], [Z(), Z(), O(), Z()], [Z(), Z(), Z(), O()]];
+  if (op === "Trans_y") return [[O(), Z(), Z(), Z()], [Z(), O(), Z(), s], [Z(), Z(), O(), Z()], [Z(), Z(), Z(), O()]];
+  if (op === "Trans_z") return [[O(), Z(), Z(), Z()], [Z(), O(), Z(), Z()], [Z(), Z(), O(), s], [Z(), Z(), Z(), O()]];
+  const c = Sym.cos(val), sn = Sym.sin(val);
+  if (op === "Rot_x") return [[O(), Z(), Z(), Z()], [Z(), c, Sym.neg(sn), Z()], [Z(), sn, c, Z()], [Z(), Z(), Z(), O()]];
+  if (op === "Rot_y") return [[c, Z(), sn, Z()], [Z(), O(), Z(), Z()], [Sym.neg(sn), Z(), c, Z()], [Z(), Z(), Z(), O()]];
+  return [[c, Sym.neg(sn), Z(), Z()], [sn, c, Z(), Z()], [Z(), Z(), O(), Z()], [Z(), Z(), Z(), O()]];
+}
+
+function renderMdhTable() {
+  const tb = $("#mdh-tbody");
+  tb.innerHTML = mdhRows.map((r, i) => `
+    <tr>
+      <td class="mono">${i + 1}</td>
+      <td><input data-idx="${i}" data-k="alpha" type="text" value="${escHtml(r.alpha)}"></td>
+      <td><input data-idx="${i}" data-k="a" type="text" value="${escHtml(r.a)}"></td>
+      <td><input data-idx="${i}" data-k="theta" type="text" value="${escHtml(r.theta)}"></td>
+      <td><input data-idx="${i}" data-k="d" type="text" value="${escHtml(r.d)}"></td>
+      <td style="white-space:nowrap;">
+        <button class="btn-sm btn-ghost" data-act="up" data-idx="${i}" title="Hoch">↑</button>
+        <button class="btn-sm btn-ghost" data-act="dn" data-idx="${i}" title="Runter">↓</button>
+        <button class="btn-sm btn-danger" data-act="del" data-idx="${i}" title="Löschen">✕</button>
+      </td>
+    </tr>`).join("");
+  $$("input", tb).forEach(inp => inp.addEventListener("input", () => {
+    mdhRows[+inp.dataset.idx][inp.dataset.k] = inp.value;
+  }));
+  $$("button", tb).forEach(btn => btn.addEventListener("click", () => {
+    const i = +btn.dataset.idx, act = btn.dataset.act;
+    if (act === "del" && mdhRows.length > 1) mdhRows.splice(i, 1);
+    else if (act === "up" && i > 0) [mdhRows[i - 1], mdhRows[i]] = [mdhRows[i], mdhRows[i - 1]];
+    else if (act === "dn" && i < mdhRows.length - 1) [mdhRows[i + 1], mdhRows[i]] = [mdhRows[i], mdhRows[i + 1]];
+    renderMdhTable(); runMdh();
+  }));
+}
+$("#mdh-add").addEventListener("click", () => {
+  const n = mdhRows.length + 1;
+  mdhRows.push({ alpha: "0", a: `L${n - 1}`, theta: `q${n}`, d: "0" });
+  renderMdhTable(); runMdh();
+});
+$("#mdh-preset").addEventListener("change", e => {
+  if (e.target.value === "rrp") {
+    mdhRows = [
+      { alpha: "0", a: "0", theta: "q1", d: "L0" },
+      { alpha: "0", a: "L1", theta: "q2", d: "0" },
+      { alpha: "0", a: "L2", theta: "0", d: "q3" },
+    ];
+  } else if (e.target.value === "rr") {
+    mdhRows = [
+      { alpha: "0", a: "0", theta: "q1", d: "0" },
+      { alpha: "0", a: "L1", theta: "q2", d: "0" },
+      { alpha: "0", a: "L2", theta: "0", d: "0" },
+    ];
+  } else if (e.target.value === "empty") {
+    mdhRows = [{ alpha: "0", a: "0", theta: "q1", d: "0" }];
+  }
+  e.target.value = "";
+  renderMdhTable(); runMdh();
+});
+
+function renderMdhNumInputs(syms) {
+  const box = $("#mdh-num-inputs");
+  const all = [
+    ...syms.angles.map(k => ({ k, isAng: true })),
+    ...syms.lengths.map(k => ({ k, isAng: false })),
+  ];
+  box.innerHTML = all.length ? all.map(({ k, isAng }) => {
+    if (mdhNumEnv[k] === undefined) mdhNumEnv[k] = isAng ? 25 : 0.6;
+    return `<div class="field"><label>${escHtml(k)} ${isAng ? "[°]" : "[m]"}</label>
+      <input type="number" step="${isAng ? 5 : 0.1}" data-sym="${escHtml(k)}" value="${mdhNumEnv[k]}"></div>`;
+  }).join("") : `<div class="small-muted">Keine symbolischen Variablen vorhanden.</div>`;
+  $$("input", box).forEach(inp => inp.addEventListener("input", () => {
+    mdhNumEnv[inp.dataset.sym] = parseFloat(inp.value) || 0;
+    drawKinCanvas();
+  }));
+}
+
+let lastMdhChain = [];
+function runMdh() {
+  lastMdhChain = mdhRows.map(r => symTmdh(r.alpha, r.a, r.theta, r.d));
+  let Tges = symEye(4);
+  let stepsHtml = "";
+  lastMdhChain.forEach((M, i) => {
+    Tges = symMatMul(Tges, M);
+    stepsHtml += `<h4>MDH_T_${i}_${i + 1}</h4><div class="mat-wrap">${renderMatrix(M.map(r => r.map(c => Sym.toStr(c, true))), "mat-4")}</div>`;
+  });
+  lastMdhSym = Tges;
+  $("#mdh-T-ges").innerHTML = renderMatrix(Tges.map(r => r.map(c => Sym.toStr(c, true))), "mat-4");
+  $("#mdh-p-tcp").textContent = `x = ${Sym.toStr(Tges[0][3], false)}\ny = ${Sym.toStr(Tges[1][3], false)}\nz = ${Sym.toStr(Tges[2][3], false)}`;
+  $("#mdh-steps").innerHTML = stepsHtml;
+  renderMdhNumInputs(Sym.collectSymbols(Tges));
+  drawKinCanvas();
+}
+$("#mdh-calc").addEventListener("click", runMdh);
+
+function drawKinCanvas() {
+  const cv = $("#kin-canvas");
+  if (!cv || !lastMdhChain.length) return;
+  const ctx = cv.getContext("2d");
+  const w = cv.width, h = cv.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Compute all numeric frame transforms T_0_i
+  const frames = [[[1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]]];
+  let Tcur = frames[0];
+  let maxExtent = 0.8;
+  for (const M of lastMdhChain) {
+    Tcur = matMul(Tcur, evalSymMat(M, mdhNumEnv));
+    frames.push(Tcur);
+    maxExtent = Math.max(maxExtent, norm3([Tcur[0][3], Tcur[1][3], Tcur[2][3]]) * 1.15);
+  }
+
+  // Ground grid
+  ctx.save();
+  ctx.strokeStyle = cssVar("--border");
+  ctx.lineWidth = 1;
+  const gMax = Math.ceil(maxExtent);
+  for (let k = -gMax; k <= gMax; k++) {
+    const a1 = kinCam.project([k * 0.5, -gMax * 0.5, 0], w, h, maxExtent);
+    const a2 = kinCam.project([k * 0.5, gMax * 0.5, 0], w, h, maxExtent);
+    const b1 = kinCam.project([-gMax * 0.5, k * 0.5, 0], w, h, maxExtent);
+    const b2 = kinCam.project([gMax * 0.5, k * 0.5, 0], w, h, maxExtent);
+    ctx.beginPath(); ctx.moveTo(a1[0], a1[1]); ctx.lineTo(a2[0], a2[1]); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(b1[0], b1[1]); ctx.lineTo(b2[0], b2[1]); ctx.stroke();
+  }
+  ctx.restore();
+
+  // Links
+  ctx.save();
+  ctx.strokeStyle = cssVar("--text");
+  ctx.lineWidth = 3.5;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  frames.forEach((F, i) => {
+    const p = kinCam.project([F[0][3], F[1][3], F[2][3]], w, h, maxExtent);
+    if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]);
+  });
+  ctx.stroke();
+  ctx.restore();
+
+  // Frames & joints
+  const axLen = maxExtent * 0.22;
+  const cx = cssVar("--axis-x"), cy = cssVar("--axis-y"), cz = cssVar("--axis-z");
+  frames.forEach((F, i) => {
+    const o = [F[0][3], F[1][3], F[2][3]];
+    const po = kinCam.project(o, w, h, maxExtent);
+    drawArrow2D(ctx, po, kinCam.project([o[0] + F[0][0] * axLen, o[1] + F[1][0] * axLen, o[2] + F[2][0] * axLen], w, h, maxExtent), cx, i === frames.length - 1 ? 2.2 : 1.3, false, "");
+    drawArrow2D(ctx, po, kinCam.project([o[0] + F[0][1] * axLen, o[1] + F[1][1] * axLen, o[2] + F[2][1] * axLen], w, h, maxExtent), cy, i === frames.length - 1 ? 2.2 : 1.3, false, "");
+    drawArrow2D(ctx, po, kinCam.project([o[0] + F[0][2] * axLen, o[1] + F[1][2] * axLen, o[2] + F[2][2] * axLen], w, h, maxExtent), cz, i === frames.length - 1 ? 2.2 : 1.3, false, "");
+    ctx.beginPath();
+    ctx.arc(po[0], po[1], i === frames.length - 1 ? 6 : 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = i === 0 ? cssVar("--text") : (i === frames.length - 1 ? cssVar("--accent-2") : cssVar("--accent"));
+    ctx.fill();
+    ctx.fillStyle = cssVar("--text");
+    ctx.font = "bold 11px " + cssVar("--font-mono");
+    ctx.fillText(i === frames.length - 1 ? `TCP` : `{${i}}`, po[0] + 7, po[1] - 6);
+  });
+
+  const endF = frames[frames.length - 1];
+  $("#mdh-num-kpis").innerHTML = `
+    <div class="kpi"><div class="kpi-label">x_TCP</div><div class="kpi-val">${fmt(endF[0][3], 4)}</div></div>
+    <div class="kpi"><div class="kpi-label">y_TCP</div><div class="kpi-val">${fmt(endF[1][3], 4)}</div></div>
+    <div class="kpi"><div class="kpi-label">z_TCP</div><div class="kpi-val">${fmt(endF[2][3], 4)}</div></div>
+  `;
+}
+
+// Tab 2.2: Homogene Kette
+function renderHomTable() {
+  const tb = $("#hom-tbody");
+  const ops = ["Trans_x", "Trans_y", "Trans_z", "Rot_x", "Rot_y", "Rot_z"];
+  tb.innerHTML = homRows.map((r, i) => `
+    <tr>
+      <td class="mono">${i + 1}</td>
+      <td><select data-idx="${i}" data-k="op">${ops.map(o => `<option ${r.op === o ? "selected" : ""}>${o}</option>`).join("")}</select></td>
+      <td><input data-idx="${i}" data-k="val" type="text" value="${escHtml(r.val)}"></td>
+      <td style="white-space:nowrap;">
+        <button class="btn-sm btn-ghost" data-act="up" data-idx="${i}">↑</button>
+        <button class="btn-sm btn-ghost" data-act="dn" data-idx="${i}">↓</button>
+        <button class="btn-sm btn-danger" data-act="del" data-idx="${i}">✕</button>
+      </td>
+    </tr>`).join("");
+  $$("input,select", tb).forEach(el => el.addEventListener("input", () => {
+    homRows[+el.dataset.idx][el.dataset.k] = el.value;
+  }));
+  $$("button", tb).forEach(btn => btn.addEventListener("click", () => {
+    const i = +btn.dataset.idx, act = btn.dataset.act;
+    if (act === "del" && homRows.length > 1) homRows.splice(i, 1);
+    else if (act === "up" && i > 0) [homRows[i - 1], homRows[i]] = [homRows[i], homRows[i - 1]];
+    else if (act === "dn" && i < homRows.length - 1) [homRows[i + 1], homRows[i]] = [homRows[i], homRows[i + 1]];
+    renderHomTable(); runHom();
+  }));
+}
+$("#hom-add").addEventListener("click", () => { homRows.push({ op: "Trans_x", val: "L1" }); renderHomTable(); runHom(); });
+$("#hom-preset").addEventListener("change", e => {
+  if (e.target.value === "rrp") {
+    homRows = [
+      { op: "Trans_z", val: "L0" }, { op: "Rot_z", val: "q1" },
+      { op: "Trans_x", val: "L1" }, { op: "Rot_z", val: "q2" },
+      { op: "Trans_x", val: "L2" }, { op: "Trans_z", val: "q3" },
+    ];
+  } else if (e.target.value === "rr") {
+    homRows = [
+      { op: "Rot_z", val: "q1" }, { op: "Trans_x", val: "L1" },
+      { op: "Rot_z", val: "q2" }, { op: "Trans_x", val: "L2" },
+    ];
+  } else if (e.target.value === "empty") {
+    homRows = [{ op: "Trans_z", val: "L0" }];
+  }
+  e.target.value = "";
+  renderHomTable(); runHom();
+});
+function runHom() {
+  let Tges = symEye(4), stepsHtml = "";
+  homRows.forEach((r, i) => {
+    const M = symTstep(r.op, r.val);
+    Tges = symMatMul(Tges, M);
+    stepsHtml += `<h4>Schritt ${i + 1}: ${escHtml(r.op)}(${escHtml(r.val)})</h4><div class="mat-wrap">${renderMatrix(M.map(row => row.map(c => Sym.toStr(c, true))), "mat-4")}</div>`;
+  });
+  lastHomSym = Tges;
+  $("#hom-T-ges").innerHTML = renderMatrix(Tges.map(r => r.map(c => Sym.toStr(c, true))), "mat-4");
+  $("#hom-p-tcp").textContent = `x = ${Sym.toStr(Tges[0][3], false)}\ny = ${Sym.toStr(Tges[1][3], false)}\nz = ${Sym.toStr(Tges[2][3], false)}`;
+  $("#hom-steps").innerHTML = stepsHtml;
+}
+$("#hom-calc").addEventListener("click", runHom);
+
+// Tab 2.3: Compare Homogen vs MDH
+$("#cmp-run").addEventListener("click", () => {
+  if (!lastMdhSym) runMdh();
+  if (!lastHomSym) runHom();
+  const s1 = Sym.collectSymbols(lastMdhSym), s2 = Sym.collectSymbols(lastHomSym);
+  const allSyms = Array.from(new Set([...s1.angles, ...s2.angles, ...s1.lengths, ...s2.lengths])).sort();
+  const onlyPos = $("#cmp-only-pos").checked;
+  const rng = seededRng(7);
+  let allOk = true, rows = "";
+  for (let i = 0; i < 5; i++) {
+    const env = {};
+    allSyms.forEach(s => { env[s] = (rng() * 2 - 1) * (s1.angles.includes(s) || s2.angles.includes(s) ? 120 : 1.5); });
+    const Ma = evalSymMat(lastHomSym, env);
+    const Mb = evalSymMat(lastMdhSym, env);
+    const dp = Math.max(Math.abs(Ma[0][3] - Mb[0][3]), Math.abs(Ma[1][3] - Mb[1][3]), Math.abs(Ma[2][3] - Mb[2][3]));
+    let dR = 0;
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) dR = Math.max(dR, Math.abs(Ma[r][c] - Mb[r][c]));
+    const ok = onlyPos ? dp < 1e-8 : (dp < 1e-8 && dR < 1e-8);
+    allOk = allOk && ok;
+    rows += `<tr><td>${i + 1}</td><td class="mono">${fmtSci(dp)}</td><td class="mono">${fmtSci(dR)}</td><td class="${ok ? "tag-ok" : "tag-err"}">${ok ? "OK" : "ABWEICHUNG"}</td></tr>`;
+  }
+  $("#cmp-status").innerHTML = allOk
+    ? `<div class="status status-ok">PERFEKT: Homogene Kette und MDH-Tabelle sind mathematisch identisch!</div>`
+    : `<div class="status status-err">ABWEICHUNG gefunden! Prüfe Reihenfolge, Vorzeichen oder TCP-Offset-Drehung (falls nur ΔR ≠ 0).</div>`;
+  $("#cmp-table").innerHTML = `<table class="data"><thead><tr><th>Test</th><th>max|Δp|</th><th>max|ΔR|</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
+});
+
+/* ============================================================================
+ * 8. MODULE 3: RÜCKWÄRTSKINEMATIK (IK)
+ * ============================================================================ */
+function runCos() {
+  const a = parseFloat($("#cos-a").value) || 0;
+  const b = parseFloat($("#cos-b").value) || 0;
+  const c = parseFloat($("#cos-c").value) || 0;
+  const denom = 2 * b * c;
+  if (Math.abs(denom) < 1e-12) {
+    $("#cos-status").innerHTML = `<div class="status status-err">Seitenlängen b und c dürfen nicht 0 sein.</div>`;
+    return;
+  }
+  const cosVal = (b * b + c * c - a * a) / denom;
+  if (cosVal < -1 - 1e-9 || cosVal > 1 + 1e-9) {
+    $("#cos-status").innerHTML = `<div class="status status-err">Punkt nicht erreichbar! cos(α) = ${fmt(cosVal, 4)} (ausserhalb [−1, 1]).</div>`;
+    $("#cos-kpis").innerHTML = `<div class="kpi"><div class="kpi-label">cos(α)</div><div class="kpi-val tag-err">${fmt(cosVal, 4)}</div></div>`;
+    $("#cos-svg-wrap").innerHTML = `<div class="small-muted" style="padding:40px;">Kein gültiges Dreieck (Dreiecksungleichung verletzt).</div>`;
+    return;
+  }
+  const alpha = Math.acos(Math.max(-1, Math.min(1, cosVal)));
+  const alphaDeg = alpha * 180 / Math.PI;
+  $("#cos-status").innerHTML = `<div class="status status-ok">Gültiges Dreieck • cos(α) ∈ [−1, 1]</div>`;
+  $("#cos-kpis").innerHTML = `
+    <div class="kpi"><div class="kpi-label">cos(α)</div><div class="kpi-val">${fmt(cosVal, 5)}</div></div>
+    <div class="kpi"><div class="kpi-label">α [rad]</div><div class="kpi-val">${fmt(alpha, 5)}</div></div>
+    <div class="kpi"><div class="kpi-label">α [°]</div><div class="kpi-val">${fmt(alphaDeg, 2)}°</div></div>
+    <div class="kpi"><div class="kpi-label">Nebenwinkel 180°−α</div><div class="kpi-val">${fmt(180 - alphaDeg, 2)}°</div></div>
+  `;
+  // Scale SVG triangle
+  const pA = [0, 0], pB = [c, 0], pC = [b * Math.cos(alpha), b * Math.sin(alpha)];
+  const minX = Math.min(pA[0], pB[0], pC[0]), maxX = Math.max(pA[0], pB[0], pC[0]);
+  const minY = Math.min(pA[1], pB[1], pC[1]), maxY = Math.max(pA[1], pB[1], pC[1]);
+  const span = Math.max(maxX - minX, maxY - minY, 0.1);
+  const W = 400, H = 260, pad = 42;
+  const sc = Math.min((W - 2 * pad) / span, (H - 2 * pad) / span);
+  const tx = p => pad + (p[0] - minX) * sc;
+  const ty = p => H - pad - (p[1] - minY) * sc;
+  const A = [tx(pA), ty(pA)], B = [tx(pB), ty(pB)], C = [tx(pC), ty(pC)];
+  const col = cssVar("--accent"), txt = cssVar("--text"), mut = cssVar("--text-muted");
+  $("#cos-svg-wrap").innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="max-width:100%;height:auto;">
+    <polygon points="${A[0]},${A[1]} ${B[0]},${B[1]} ${C[0]},${C[1]}" fill="${col}" fill-opacity="0.12" stroke="${col}" stroke-width="2.5"/>
+    <circle cx="${A[0]}" cy="${A[1]}" r="4.5" fill="${col}"/>
+    <text x="${(A[0] + B[0]) / 2}" y="${(A[1] + B[1]) / 2 + 18}" fill="${mut}" font-size="12" text-anchor="middle" font-family="monospace">c = ${fmtClean(c, 3)}</text>
+    <text x="${(A[0] + C[0]) / 2 - 14}" y="${(A[1] + C[1]) / 2 - 6}" fill="${mut}" font-size="12" text-anchor="end" font-family="monospace">b = ${fmtClean(b, 3)}</text>
+    <text x="${(B[0] + C[0]) / 2 + 14}" y="${(B[1] + C[1]) / 2 - 6}" fill="${txt}" font-size="12" font-weight="bold" font-family="monospace">a = ${fmtClean(a, 3)}</text>
+    <text x="${A[0] + 18}" y="${A[1] - 10}" fill="${col}" font-size="12" font-weight="bold" font-family="monospace">α = ${fmt(alphaDeg, 1)}°</text>
+  </svg>`;
+}
+["cos-a", "cos-b", "cos-c"].forEach(id => $(`#${id}`).addEventListener("input", runCos));
+$("#cos-run").addEventListener("click", runCos);
+
+// Tab 3.2: Interactive 2R lab
+const ikCv = $("#ik2r-canvas");
+let ikDragging = false;
+function ikCvToWorld(e) {
+  const rect = ikCv.getBoundingClientRect();
+  const sx = ikCv.width / rect.width, sy = ikCv.height / rect.height;
+  const px = (e.clientX - rect.left) * sx, py = (e.clientY - rect.top) * sy;
+  const L1 = Math.max(0.05, parseFloat($("#ik2r-l1").value) || 1);
+  const L2 = Math.max(0.05, parseFloat($("#ik2r-l2").value) || 0.8);
+  const maxR = (L1 + L2) * 1.18;
+  const sc = (Math.min(ikCv.width, ikCv.height) * 0.45) / maxR;
+  return [(px - ikCv.width / 2) / sc, (ikCv.height / 2 - py) / sc];
+}
+ikCv.addEventListener("pointerdown", e => {
+  ikDragging = true;
+  const [x, y] = ikCvToWorld(e);
+  $("#ik2r-x").value = fmtClean(x, 3); $("#ik2r-y").value = fmtClean(y, 3);
+  runIk2r();
+});
+ikCv.addEventListener("pointermove", e => {
+  if (!ikDragging) return;
+  const [x, y] = ikCvToWorld(e);
+  $("#ik2r-x").value = fmtClean(x, 3); $("#ik2r-y").value = fmtClean(y, 3);
+  runIk2r();
+});
+window.addEventListener("pointerup", () => { ikDragging = false; });
+
+function runIk2r() {
+  const L1 = Math.max(0.05, parseFloat($("#ik2r-l1").value) || 1);
+  const L2 = Math.max(0.05, parseFloat($("#ik2r-l2").value) || 0.8);
+  const x = parseFloat($("#ik2r-x").value) || 0;
+  const y = parseFloat($("#ik2r-y").value) || 0;
+  const r = Math.hypot(x, y);
+  const rMin = Math.abs(L1 - L2), rMax = L1 + L2;
+  $("#ik2r-reach-txt").textContent = `Reichweite: [${fmtClean(rMin, 2)}, ${fmtClean(rMax, 2)}] • r = ${fmtClean(r, 3)}`;
+
+  const ctx = ikCv.getContext("2d");
+  const W = ikCv.width, H = ikCv.height;
+  const maxR = rMax * 1.18;
+  const sc = (Math.min(W, H) * 0.45) / maxR;
+  const tx = wx => W / 2 + wx * sc;
+  const ty = wy => H / 2 - wy * sc;
+  ctx.clearRect(0, 0, W, H);
+
+  // Axes & workspace rings
+  ctx.save();
+  ctx.strokeStyle = cssVar("--border"); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(0, H / 2); ctx.lineTo(W, H / 2); ctx.moveTo(W / 2, 0); ctx.lineTo(W / 2, H); ctx.stroke();
+  ctx.setLineDash([5, 4]);
+  ctx.beginPath(); ctx.arc(W / 2, H / 2, rMax * sc, 0, Math.PI * 2); ctx.stroke();
+  if (rMin > 0.01) { ctx.beginPath(); ctx.arc(W / 2, H / 2, rMin * sc, 0, Math.PI * 2); ctx.stroke(); }
+  ctx.restore();
+
+  const cosG = (L1 * L1 + L2 * L2 - r * r) / (2 * L1 * L2);
+  if (cosG < -1 - 1e-9 || cosG > 1 + 1e-9) {
+    $("#ik2r-status").innerHTML = `<div class="status status-err">Zielpunkt ausserhalb der Reichweite! cos(γ) = ${fmt(cosG, 4)}</div>`;
+    $("#ik2r-sols").innerHTML = "";
+    ctx.beginPath(); ctx.arc(tx(x), ty(y), 6, 0, Math.PI * 2); ctx.fillStyle = cssVar("--err"); ctx.fill();
+    return;
+  }
+
+  const q2Abs = Math.PI - Math.acos(Math.max(-1, Math.min(1, cosG)));
+  const phi = Math.atan2(y, x);
+  const sols = [q2Abs, -q2Abs].map((q2, idx) => {
+    const psi = Math.atan2(L2 * Math.sin(q2), L1 + L2 * Math.cos(q2));
+    const q1 = normRad(phi - psi);
+    const fx = L1 * Math.cos(q1) + L2 * Math.cos(q1 + q2);
+    const fy = L1 * Math.sin(q1) + L2 * Math.sin(q1 + q2);
+    const err = Math.hypot(fx - x, fy - y);
+    return { label: idx === 0 ? "Lösung 1 (q₂ ≥ 0)" : "Lösung 2 (q₂ ≤ 0)", q1, q2, psi, err, ex: L1 * Math.cos(q1), ey: L1 * Math.sin(q1) };
+  });
+
+  $("#ik2r-status").innerHTML = `<div class="status status-ok">Erreichbar • φ = atan2(y, x) = ${fmt(phi * 180 / Math.PI, 2)}° • 2 Konfigurationen</div>`;
+  $("#ik2r-sols").innerHTML = sols.map((s, i) => `
+    <div class="kpi mb-1" style="border-left:3px solid ${i === 0 ? "var(--accent)" : "var(--accent-2)"};">
+      <div class="kpi-label">${s.label}</div>
+      <div class="kpi-val" style="font-size:13.2px;">q₁ = ${fmt(s.q1 * 180 / Math.PI, 2)}° (${fmt(s.q1, 4)} rad)<br>q₂ = ${fmt(s.q2 * 180 / Math.PI, 2)}° (${fmt(s.q2, 4)} rad)</div>
+      <div class="small-muted mono">FK-Check Fehler: ${fmtSci(s.err)}</div>
+    </div>`).join("");
+
+  // Draw both solutions
+  [sols[1], sols[0]].forEach((s, rev) => {
+    const col = rev === 0 ? cssVar("--accent-2") : cssVar("--accent");
+    ctx.save();
+    ctx.strokeStyle = col; ctx.lineWidth = rev === 0 ? 3 : 4; ctx.lineCap = "round";
+    ctx.globalAlpha = rev === 0 ? 0.72 : 1.0;
+    ctx.beginPath(); ctx.moveTo(tx(0), ty(0)); ctx.lineTo(tx(s.ex), ty(s.ey)); ctx.lineTo(tx(x), ty(y)); ctx.stroke();
+    ctx.beginPath(); ctx.arc(tx(s.ex), ty(s.ey), 5, 0, Math.PI * 2); ctx.fillStyle = col; ctx.fill();
+    ctx.restore();
+  });
+  ctx.beginPath(); ctx.arc(tx(0), ty(0), 6, 0, Math.PI * 2); ctx.fillStyle = cssVar("--text"); ctx.fill();
+  ctx.beginPath(); ctx.arc(tx(x), ty(y), 5.5, 0, Math.PI * 2); ctx.fillStyle = cssVar("--err"); ctx.fill();
+}
+["ik2r-l1", "ik2r-l2", "ik2r-x", "ik2r-y"].forEach(id => $(`#${id}`).addEventListener("input", runIk2r));
+$("#ik2r-run").addEventListener("click", runIk2r);
+
+// Tab 3.3: Custom FK -> IK -> FK check
+$("#ikc-run").addEventListener("click", () => {
+  let params, fxAst, fyAst, q2Ast, q1Ast;
+  try {
+    params = parseAssignments($("#ikc-params").value);
+    fxAst = parseExpr($("#ikc-fkx").value);
+    fyAst = parseExpr($("#ikc-fky").value);
+    q2Ast = parseExpr($("#ikc-q2").value);
+    q1Ast = parseExpr($("#ikc-q1").value);
+  } catch (e) {
+    $("#ikc-status").innerHTML = `<div class="status status-err">Formelfehler: ${escHtml(e.message)}</div>`;
+    return;
+  }
+  const tests = [[30, 45], [130, -60], [-145, 110], [-35, -90]];
+  let allOk = true, rows = "";
+  tests.forEach(([d1, d2], i) => {
+    const q1s = d1 * Math.PI / 180, q2s = d2 * Math.PI / 180;
+    const x = evalAst(fxAst, { ...params, q1: q1s, q2: q2s });
+    const y = evalAst(fyAst, { ...params, q1: q1s, q2: q2s });
+    let hit = false, maxErr = 0, solsTxt = "";
+    try {
+      const q2p = evalAst(q2Ast, { ...params, x, y });
+      const cands = [q2p, -q2p];
+      solsTxt = cands.map(q2 => {
+        const q1 = evalAst(q1Ast, { ...params, x, y, q2 });
+        const xi = evalAst(fxAst, { ...params, q1, q2 });
+        const yi = evalAst(fyAst, { ...params, q1, q2 });
+        const e = Math.hypot(xi - x, yi - y);
+        maxErr = Math.max(maxErr, e);
+        if (Math.abs(normRad(q1 - q1s)) < 1e-6 && Math.abs(normRad(q2 - q2s)) < 1e-6) hit = true;
+        return `(${fmt(normRad(q1) * 180 / Math.PI, 1)}°, ${fmt(normRad(q2) * 180 / Math.PI, 1)}°)`;
+      }).join("<br>");
+    } catch (e) {
+      solsTxt = "Fehler";
+      maxErr = Infinity;
+    }
+    const ok = hit && maxErr < 1e-6;
+    allOk = allOk && ok;
+    rows += `<tr><td>${i + 1}</td><td class="mono">(${d1}°, ${d2}°)</td><td class="mono">[${fmtClean(x, 3)}, ${fmtClean(y, 3)}]</td><td class="mono" style="font-size:11.5px;">${solsTxt}</td><td class="mono">${fmtSci(maxErr)}</td><td class="${ok ? "tag-ok" : "tag-err"}">${ok ? "OK" : "PRÜFEN"}</td></tr>`;
+  });
+  $("#ikc-status").innerHTML = allOk
+    ? `<div class="status status-ok">ALLE 4 QUADRANTEN OK — Vorzeichen und atan2 stimmen!</div>`
+    : `<div class="status status-err">Mindestens ein Quadrant weicht ab — prüfe atan2-Reihenfolge oder Vorzeichen von q₁/q₂!</div>`;
+  $("#ikc-table").innerHTML = `<table class="data"><thead><tr><th>#</th><th>Soll (q₁,q₂)</th><th>Ziel (x,y)</th><th>IK-Lösungen</th><th>max FK-Err</th><th>Status</th></tr></thead><tbody>${rows}</tbody></table>`;
+});
+
+// Tab 3.4: Parallel IK constraint check
+function runPar() {
+  const g = id => parseFloat($(`#${id}`).value) || 0;
+  const A = [g("par-ax"), g("par-ay")], B = [g("par-bx"), g("par-by")];
+  const L1a = g("par-l1a"), L1b = g("par-l1b"), L2a = g("par-l2a"), L2b = g("par-l2b");
+  const T = [g("par-tx"), g("par-ty")];
+  const q1 = g("par-q1") * Math.PI / 180, q2 = g("par-q2") * Math.PI / 180;
+  const Ea = [A[0] + L1a * Math.cos(q1), A[1] + L1a * Math.sin(q1)];
+  const Eb = [B[0] + L1b * Math.cos(q2), B[1] + L1b * Math.sin(q2)];
+  const da = Math.hypot(T[0] - Ea[0], T[1] - Ea[1]);
+  const db = Math.hypot(T[0] - Eb[0], T[1] - Eb[1]);
+  const ra = da - L2a, rb = db - L2b;
+  const ok = Math.abs(ra) < 1e-4 && Math.abs(rb) < 1e-4;
+
+  $("#par-status").innerHTML = ok
+    ? `<div class="status status-ok">Beide Armlängen-Nebenbedingungen erfüllt!</div>`
+    : `<div class="status status-warn">Restfehler vorhanden — Winkel sind noch nicht exakt (oder Rundungsabweichung).</div>`;
+  $("#par-kpis").innerHTML = `
+    <div class="kpi"><div class="kpi-label">Residuum links (d−L₂)</div><div class="kpi-val ${Math.abs(ra) < 1e-3 ? "tag-ok" : "tag-warn"}">${fmt(ra, 5)}</div></div>
+    <div class="kpi"><div class="kpi-label">Residuum rechts (d−L₂)</div><div class="kpi-val ${Math.abs(rb) < 1e-3 ? "tag-ok" : "tag-warn"}">${fmt(rb, 5)}</div></div>
+  `;
+
+  const cv = $("#par-canvas");
+  const ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const pts = [A, B, Ea, Eb, T];
+  const minX = Math.min(...pts.map(p => p[0])) - 0.5, maxX = Math.max(...pts.map(p => p[0])) + 0.5;
+  const minY = Math.min(...pts.map(p => p[1])) - 0.4, maxY = Math.max(...pts.map(p => p[1])) + 0.5;
+  const sc = Math.min((W - 40) / Math.max(maxX - minX, 0.5), (H - 40) / Math.max(maxY - minY, 0.5));
+  const tx = p => W / 2 + (p[0] - (minX + maxX) / 2) * sc;
+  const ty = p => H / 2 - (p[1] - (minY + maxY) / 2) * sc;
+
+  ctx.save();
+  ctx.strokeStyle = cssVar("--text-muted"); ctx.lineWidth = 2; ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(tx(A), ty(A)); ctx.lineTo(tx(B), ty(B)); ctx.stroke();
+  ctx.setLineDash([]);
+  // Upper arms
+  ctx.strokeStyle = cssVar("--accent"); ctx.lineWidth = 3.5;
+  ctx.beginPath(); ctx.moveTo(tx(A), ty(A)); ctx.lineTo(tx(Ea), ty(Ea)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx(B), ty(B)); ctx.lineTo(tx(Eb), ty(Eb)); ctx.stroke();
+  // Forearms
+  ctx.strokeStyle = ok ? cssVar("--ok") : cssVar("--warn"); ctx.lineWidth = 2.8;
+  ctx.beginPath(); ctx.moveTo(tx(Ea), ty(Ea)); ctx.lineTo(tx(T), ty(T)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(tx(Eb), ty(Eb)); ctx.lineTo(tx(T), ty(T)); ctx.stroke();
+  [[A, "A"], [B, "B"], [Ea, "E₁"], [Eb, "E₂"], [T, "TCP"]].forEach(([p, lbl]) => {
+    ctx.beginPath(); ctx.arc(tx(p), ty(p), lbl === "TCP" ? 6 : 4.5, 0, Math.PI * 2);
+    ctx.fillStyle = lbl === "TCP" ? cssVar("--err") : cssVar("--text"); ctx.fill();
+    ctx.font = "bold 11.5px " + cssVar("--font-mono"); ctx.fillText(lbl, tx(p) + 7, ty(p) - 5);
+  });
+  ctx.restore();
+}
+["par-ax", "par-ay", "par-bx", "par-by", "par-l1a", "par-l1b", "par-l2a", "par-l2b", "par-tx", "par-ty", "par-q1", "par-q2"]
+  .forEach(id => $(`#${id}`).addEventListener("input", runPar));
+$("#par-run").addEventListener("click", runPar);
+
+/* ============================================================================
+ * 9. MODULE 4: JACOBI-MATRIX & SINGULARITÄTEN
+ * ============================================================================ */
+let lastJacNum = null;
+$("#jac-preset").addEventListener("change", e => {
+  const v = e.target.value;
+  if (v === "3r") {
+    $("#jac-x").value = "L1*cos(q1) + L2*cos(q1+q2) + L3*cos(q1+q2+q3)\nL1*sin(q1) + L2*sin(q1+q2) + L3*sin(q1+q2+q3)\nq1 + q2 + q3";
+    $("#jac-q").value = "q1, q2, q3";
+    $("#jac-vals").value = "L1=1.0, L2=0.8, L3=0.5, q1=0.3, q2=0.9, q3=-0.4";
+    $("#jac-vin").value = "0.2, -0.1, 0.0";
+  } else if (v === "2r") {
+    $("#jac-x").value = "L1*cos(q1) + L2*cos(q1+q2)\nL1*sin(q1) + L2*sin(q1+q2)";
+    $("#jac-q").value = "q1, q2";
+    $("#jac-vals").value = "L1=1.0, L2=0.8, q1=0.4, q2=0.8";
+    $("#jac-vin").value = "0.2, -0.1";
+  } else if (v === "rrp") {
+    $("#jac-x").value = "L1*cos(q1) + L2*cos(q1+q2)\nL1*sin(q1) + L2*sin(q1+q2)\nL0 + q3";
+    $("#jac-q").value = "q1, q2, q3";
+    $("#jac-vals").value = "L0=1.0, L1=0.7, L2=0.5, q1=0.4, q2=0.9, q3=-0.2";
+    $("#jac-vin").value = "0.2, -0.1, 0.05";
+  }
+  e.target.value = "";
+  runJacobi();
+});
+
+function runJacobi() {
+  const xLines = $("#jac-x").value.split(/\n/).map(s => s.trim()).filter(Boolean);
+  const qList = $("#jac-q").value.split(",").map(s => s.trim()).filter(Boolean);
+  let xAsts, env;
+  try {
+    xAsts = xLines.map(parseExpr);
+    env = parseAssignments($("#jac-vals").value);
+  } catch (e) {
+    $("#jac-num-status").innerHTML = `<div class="status status-err">Fehler beim Parsen: ${escHtml(e.message)}</div>`;
+    return;
+  }
+  const m = xAsts.length, n = qList.length;
+  const Jsym = xAsts.map(ax => qList.map(q => diffAst(ax, q)));
+  $("#jac-sym-out").innerHTML = renderMatrix(Jsym.map(r => r.map(c => astToStr(c))));
+
+  // Symbolic determinant for 1x1, 2x2, 3x3
+  let detText = "";
+  if (m === n) {
+    const N = x => ({ type: "num", v: x });
+    const B = (op, l, r) => ({ type: "bin", op, l, r });
+    let detAst = null;
+    if (m === 1) detAst = Jsym[0][0];
+    else if (m === 2) detAst = simplifyAst(B("-", B("*", Jsym[0][0], Jsym[1][1]), B("*", Jsym[0][1], Jsym[1][0])));
+    else if (m === 3) {
+      const minor = (a, b, c, d) => B("-", B("*", a, d), B("*", b, c));
+      detAst = simplifyAst(B("+",
+        B("-", B("*", Jsym[0][0], minor(Jsym[1][1], Jsym[1][2], Jsym[2][1], Jsym[2][2])),
+               B("*", Jsym[0][1], minor(Jsym[1][0], Jsym[1][2], Jsym[2][0], Jsym[2][2]))),
+        B("*", Jsym[0][2], minor(Jsym[1][0], Jsym[1][1], Jsym[2][0], Jsym[2][1]))
+      ));
+    }
+    if (detAst) {
+      // Check if Sym-engine can simplify it further (great for trig collapsing like L1*L2*sin(q2))
+      detText = `det(J) [${m}×${n}] = ${astToStr(detAst)}`;
+    } else {
+      detText = `Symbolische Determinante ab 4×4 bitte im optionalen Python-Backup (old/04_jacobi.py, SymPy) prüfen.`;
+    }
+  } else {
+    detText = `J ist nicht quadratisch (${m}×${n}). Für Singularitäten det(J·Jᵀ) bzw. det(Jᵀ·J) betrachten.`;
+  }
+
+  // Numeric evaluation + forward difference check
+  const h = 1e-6;
+  let JnumAn, JnumFd, maxDiff = NaN, detNum = NaN;
+  try {
+    JnumAn = Jsym.map(r => r.map(c => evalAst(c, env)));
+    const f0 = xAsts.map(ax => evalAst(ax, env));
+    JnumFd = Array.from({ length: m }, () => Array(n).fill(0));
+    qList.forEach((q, j) => {
+      const e2 = { ...env, [q]: (env[q] || 0) + h };
+      const fi = xAsts.map(ax => evalAst(ax, e2));
+      for (let i = 0; i < m; i++) JnumFd[i][j] = (fi[i] - f0[i]) / h;
+    });
+    maxDiff = maxAbsDiff(JnumAn, JnumFd);
+    lastJacNum = JnumAn;
+    if (m === n) detNum = detN(JnumAn);
+    else {
+      const JT = matT(JnumAn);
+      detNum = detN(m < n ? matMul(JnumAn, JT) : matMul(JT, JnumAn));
+    }
+    detText += `\n\nNumerisch am Testpunkt: ${m === n ? "det(J)" : "det(Gram)"} = ${fmtSci(detNum)}`;
+    if (Math.abs(detNum) < 1e-6) detText += "   ⚠ NAHE SINGULARITÄT!";
+    $("#jac-num-badge").textContent = `max|J_an − J_num| = ${fmtSci(maxDiff)}`;
+    $("#jac-num-status").innerHTML = maxDiff < 1e-4
+      ? `<div class="status status-ok">Numerischer Differenzen-Check OK (h = 1e-6)</div>`
+      : `<div class="status status-warn">Erhöhte Abweichung (${fmtSci(maxDiff)}) — prüfe Eingaben oder Polstellen.</div>`;
+    $("#jac-num-out").innerHTML = renderNumMatrix(JnumAn, 4);
+  } catch (e) {
+    $("#jac-num-status").innerHTML = `<div class="status status-err">Numerische Auswertung fehlgeschlagen: ${escHtml(e.message)}</div>`;
+    $("#jac-num-out").innerHTML = "";
+    lastJacNum = null;
+  }
+  $("#jac-det-out").textContent = detText;
+  runJacVel();
+}
+function runJacVel() {
+  if (!lastJacNum) { $("#jac-vout").innerHTML = ""; return; }
+  const dir = $("#jac-vdir").value;
+  const vec = $("#jac-vin").value.split(",").map(s => parseFloat(s.trim())).filter(Number.isFinite);
+  const m = lastJacNum.length, n = lastJacNum[0].length;
+  if (dir === "fwd") {
+    if (vec.length !== n) { $("#jac-vout").innerHTML = `<div class="status status-err">q̇ muss Länge ${n} haben.</div>`; return; }
+    const xd = lastJacNum.map(r => r.reduce((s, v, k) => s + v * vec[k], 0));
+    $("#jac-vout").innerHTML = `<div class="status status-ok mono">ẋ = [${xd.map(v => fmtClean(v, 4)).join(", ")}]</div>`;
+  } else {
+    if (vec.length !== m) { $("#jac-vout").innerHTML = `<div class="status status-err">ẋ muss Länge ${m} haben.</div>`; return; }
+    if (m === n && Math.abs(detN(lastJacNum)) < 1e-6) {
+      $("#jac-vout").innerHTML = `<div class="status status-err">Nahe einer Singularität (det ≈ 0) — J⁻¹ nicht sicher berechenbar!</div>`;
+      return;
+    }
+    const qd = pinvSolve(lastJacNum, vec);
+    if (!qd) { $("#jac-vout").innerHTML = `<div class="status status-err">Gleichungssystem nicht lösbar.</div>`; return; }
+    $("#jac-vout").innerHTML = `<div class="status status-ok mono">q̇ = [${qd.map(v => fmtClean(v, 4)).join(", ")}]${m !== n ? " (Pseudoinverse)" : ""}</div>`;
+  }
+}
+$("#jac-run").addEventListener("click", runJacobi);
+$("#jac-vrun").addEventListener("click", runJacVel);
+
+/* ============================================================================
+ * 10. MODULE 5: BAHNPLANUNG (TRAPEZ, SIN^2, POLY5, SYNC)
+ * ============================================================================ */
+function calcTrapez(x0, x1, vMax, aAcc, aDec = null, t0 = 0) {
+  if (!(vMax > 0)) throw new Error("v_max muss > 0 sein.");
+  if (!(aAcc > 0)) throw new Error("a_acc muss > 0 sein.");
+  if (aDec === null) aDec = -aAcc;
+  if (!(aDec < 0)) throw new Error("a_dec muss NEGATIV sein (z. B. -4.0)!");
+  const aDecAbs = Math.abs(aDec);
+  const dx = x1 - x0;
+  const dir = dx >= 0 ? 1 : -1;
+  const s = Math.abs(dx);
+  if (s === 0) {
+    return { fall: "Stillstand (s = 0)", isTri: false, x0, x1, dir: 0, s: 0, sMin: 0, vp: 0, aAcc, aDec, tAcc: 0, tKonst: 0, tDec: 0, T: 0, t0, t1: t0, t2: t0, t3: t0, x1Check: x0, err: 0, vMax };
+  }
+  const tAccFull = vMax / aAcc, tDecFull = vMax / aDecAbs;
+  const sMin = 0.5 * vMax * (tAccFull + tDecFull);
+  let fall, isTri, vp, tAcc, tKonst, tDec;
+  if (s >= sMin) {
+    fall = "TRAPEZ (v_max wird erreicht)"; isTri = false;
+    vp = vMax; tAcc = tAccFull; tDec = tDecFull; tKonst = (s - sMin) / vMax;
+  } else {
+    fall = "DREIECK (v_max wird NICHT erreicht)"; isTri = true;
+    vp = Math.sqrt(2 * s * (aAcc * aDecAbs) / (aAcc + aDecAbs));
+    tAcc = vp / aAcc; tDec = vp / aDecAbs; tKonst = 0;
+  }
+  const T = tAcc + tKonst + tDec;
+  const t1 = t0 + tAcc, t2 = t1 + tKonst, t3 = t2 + tDec;
+  const sCheck = 0.5 * vp * tAcc + vp * tKonst + 0.5 * vp * tDec;
+  const x1Check = x0 + dir * sCheck;
+  return { fall, isTri, x0, x1, dir, s, sMin, vp, aAcc, aDec, tAcc, tKonst, tDec, T, t0, t1, t2, t3, x1Check, err: Math.abs(x1Check - x1), vMax };
+}
+
+function trapezState(r, t) {
+  if (t <= r.t0) return [r.x0, 0, 0, "Vor Start"];
+  if (t < r.t1) {
+    const dt = t - r.t0;
+    return [r.x0 + r.dir * 0.5 * r.aAcc * dt * dt, r.dir * r.aAcc * dt, r.dir * r.aAcc, "Beschleunigen"];
+  }
+  if (t < r.t2) {
+    const dt = t - r.t1;
+    return [r.x0 + r.dir * (0.5 * r.vp * r.tAcc + r.vp * dt), r.dir * r.vp, 0, "Konstante Fahrt"];
+  }
+  if (t < r.t3) {
+    const dt = t - r.t2;
+    const sPrev = 0.5 * r.vp * r.tAcc + r.vp * r.tKonst;
+    return [r.x0 + r.dir * (sPrev + r.vp * dt + 0.5 * r.aDec * dt * dt), r.dir * (r.vp + r.aDec * dt), r.dir * r.aDec, "Verzögern"];
+  }
+  return [r.x1, 0, 0, "Ziel erreicht"];
+}
+
+function draw3Plots(canvas, tMin, tMax, sampleFn, markerT, vLim = null, switchTimes = []) {
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  const N = 260;
+  const ts = [], xs = [], vs = [], as = [];
+  const span = Math.max(tMax - tMin, 1e-6);
+  for (let i = 0; i <= N; i++) {
+    const t = tMin + (i / N) * span;
+    const [x, v, a] = sampleFn(t);
+    ts.push(t); xs.push(x); vs.push(v); as.push(a);
+  }
+  const panels = [
+    { label: "x(t) Position", data: xs, col: cssVar("--accent") },
+    { label: "v(t) Geschwindigkeit", data: vs, col: cssVar("--accent-2"), ref: vLim },
+    { label: "a(t) Beschleunigung", data: as, col: "#d97706" },
+  ];
+  const padL = 62, padR = 18, gap = 16, topPad = 14, botPad = 24;
+  const pH = (H - topPad - botPad - gap * 2) / 3;
+  const pW = W - padL - padR;
+
+  panels.forEach((p, idx) => {
+    const y0 = topPad + idx * (pH + gap);
+    let minV = Math.min(...p.data), maxV = Math.max(...p.data);
+    if (p.ref) { minV = Math.min(minV, -p.ref); maxV = Math.max(maxV, p.ref); }
+    if (idx > 0) { minV = Math.min(minV, 0); maxV = Math.max(maxV, 0); }
+    const dv = Math.max(maxV - minV, 1e-3);
+    minV -= dv * 0.12; maxV += dv * 0.12;
+    const tx = t => padL + ((t - tMin) / span) * pW;
+    const ty = v => y0 + pH - ((v - minV) / (maxV - minV)) * pH;
+
+    // Box
+    ctx.fillStyle = cssVar("--surface");
+    ctx.fillRect(padL, y0, pW, pH);
+    ctx.strokeStyle = cssVar("--border"); ctx.lineWidth = 1;
+    ctx.strokeRect(padL, y0, pW, pH);
+
+    // Zero line
+    if (minV < 0 && maxV > 0) {
+      ctx.save(); ctx.strokeStyle = cssVar("--border-strong"); ctx.setLineDash([3, 3]);
+      ctx.beginPath(); ctx.moveTo(padL, ty(0)); ctx.lineTo(padL + pW, ty(0)); ctx.stroke();
+      ctx.restore();
+    }
+    // Optional ±v_max lines
+    if (p.ref) {
+      ctx.save(); ctx.strokeStyle = cssVar("--err"); ctx.globalAlpha = 0.4; ctx.setLineDash([5, 4]);
+      [p.ref, -p.ref].forEach(lv => {
+        if (lv >= minV && lv <= maxV) { ctx.beginPath(); ctx.moveTo(padL, ty(lv)); ctx.lineTo(padL + pW, ty(lv)); ctx.stroke(); }
+      });
+      ctx.restore();
+    }
+    // Switch time lines
+    ctx.save(); ctx.strokeStyle = cssVar("--border-strong"); ctx.globalAlpha = 0.55; ctx.setLineDash([2, 3]);
+    switchTimes.forEach(st => {
+      if (st > tMin && st < tMax) { ctx.beginPath(); ctx.moveTo(tx(st), y0); ctx.lineTo(tx(st), y0 + pH); ctx.stroke(); }
+    });
+    ctx.restore();
+
+    // Curve
+    ctx.save(); ctx.strokeStyle = p.col; ctx.lineWidth = 2.4; ctx.beginPath();
+    ts.forEach((t, i) => {
+      const px = tx(t), py = ty(p.data[i]);
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke(); ctx.restore();
+
+    // Marker
+    if (markerT !== null) {
+      const val = sampleFn(markerT)[idx];
+      ctx.save(); ctx.strokeStyle = cssVar("--err"); ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(tx(markerT), y0); ctx.lineTo(tx(markerT), y0 + pH); ctx.stroke();
+      ctx.beginPath(); ctx.arc(tx(markerT), ty(val), 4, 0, Math.PI * 2); ctx.fillStyle = cssVar("--err"); ctx.fill();
+      ctx.restore();
+    }
+
+    // Labels
+    ctx.fillStyle = cssVar("--text-muted");
+    ctx.font = "bold 11.5px " + cssVar("--font-sans");
+    ctx.fillText(p.label, padL + 8, y0 + 14);
+    ctx.font = "10.5px " + cssVar("--font-mono");
+    ctx.textAlign = "right";
+    ctx.fillText(fmtClean(maxV - dv * 0.12, 2), padL - 6, y0 + 12);
+    ctx.fillText(fmtClean(minV + dv * 0.12, 2), padL - 6, y0 + pH - 3);
+    ctx.textAlign = "left";
+  });
+
+  // Time ticks
+  ctx.fillStyle = cssVar("--text-soft");
+  ctx.font = "10.5px " + cssVar("--font-mono");
+  ctx.textAlign = "center";
+  for (let i = 0; i <= 5; i++) {
+    const t = tMin + (i / 5) * span;
+    ctx.fillText(`${fmtClean(t, 2)} s`, padL + (i / 5) * pW, H - 7);
+  }
+  ctx.textAlign = "left";
+}
+
+let lastTrap = null;
+$("#tr-sym").addEventListener("change", () => {
+  const sym = $("#tr-sym").checked;
+  $("#tr-ad").disabled = sym;
+  if (sym) $("#tr-ad").value = -(Math.abs(parseFloat($("#tr-aa").value) || 4));
+  runTrap();
+});
+$("#tr-demo-tri").addEventListener("click", () => {
+  $("#tr-x0").value = 0; $("#tr-x1").value = 0.4; $("#tr-v").value = 3; $("#tr-aa").value = 4; $("#tr-sym").checked = true; $("#tr-ad").disabled = true; $("#tr-ad").value = -4;
+  runTrap();
+});
+$("#tr-demo-neg").addEventListener("click", () => {
+  $("#tr-x0").value = 2; $("#tr-x1").value = -1; $("#tr-v").value = 2.5; $("#tr-aa").value = 5; $("#tr-sym").checked = false; $("#tr-ad").disabled = false; $("#tr-ad").value = -3;
+  runTrap();
+});
+function runTrap() {
+  const g = id => parseFloat($(`#${id}`).value);
+  const x0 = g("tr-x0") || 0, x1 = g("tr-x1") || 0, v = g("tr-v"), aa = g("tr-aa"), t0 = g("tr-t0") || 0;
+  const ad = $("#tr-sym").checked ? -aa : g("tr-ad");
+  if ($("#tr-sym").checked && aa > 0) $("#tr-ad").value = -aa;
+  try {
+    lastTrap = calcTrapez(x0, x1, v, aa, ad, t0);
+  } catch (e) {
+    $("#tr-status").innerHTML = `<div class="status status-err">${escHtml(e.message)}</div>`;
+    return;
+  }
+  const r = lastTrap;
+  $("#tr-status").innerHTML = `<div class="status ${r.isTri ? "status-warn" : "status-ok"}">${escHtml(r.fall)} • Richtung: ${r.dir > 0 ? "+" : (r.dir < 0 ? "−" : "0")}</div>`;
+  $("#tr-kpis").innerHTML = `
+    <div class="kpi"><div class="kpi-label">Gesamtdauer T</div><div class="kpi-val">${fmt(r.T, 4)} s</div></div>
+    <div class="kpi"><div class="kpi-label">s / s_min</div><div class="kpi-val" style="font-size:13px;">${fmtClean(r.s, 4)} / ${fmtClean(r.sMin, 4)}</div></div>
+    <div class="kpi"><div class="kpi-label">v_spitze</div><div class="kpi-val">${fmt(r.dir * r.vp, 4)}</div></div>
+    <div class="kpi"><div class="kpi-label">t_acc / t_konst / t_dec</div><div class="kpi-val" style="font-size:12.5px;">${fmtClean(r.tAcc, 3)} / ${fmtClean(r.tKonst, 3)} / ${fmtClean(r.tDec, 3)} s</div></div>
+    <div class="kpi"><div class="kpi-label">Schaltzeiten t₀..t₃</div><div class="kpi-val" style="font-size:11.5px;">${[r.t0, r.t1, r.t2, r.t3].map(x => fmtClean(x, 3)).join(", ")}</div></div>
+    <div class="kpi"><div class="kpi-label">Weg-Check</div><div class="kpi-val tag-ok" style="font-size:13px;">${fmtClean(r.x1Check, 4)} (${fmtSci(r.err)})</div></div>
+  `;
+  drawTrap();
+}
+function drawTrap() {
+  if (!lastTrap) return;
+  const r = lastTrap;
+  const tCur = r.t0 + ($("#tr-slider").value / 1000) * Math.max(r.T, 0.001);
+  const [x, v, a, phase] = trapezState(r, tCur);
+  $("#tr-scrub-t").textContent = fmt(tCur, 3);
+  $("#tr-scrub-vals").textContent = `x=${fmtClean(x, 3)} | v=${fmtClean(v, 3)} | a=${fmtClean(a, 2)}`;
+  $("#tr-phase-badge").textContent = phase;
+  draw3Plots($("#tr-canvas"), r.t0, r.t0 + Math.max(r.T, 0.1), t => trapezState(r, t), tCur, r.vMax, [r.t1, r.t2]);
+}
+["tr-x0", "tr-x1", "tr-v", "tr-aa", "tr-ad", "tr-t0"].forEach(id => $(`#${id}`).addEventListener("input", runTrap));
+$("#tr-slider").addEventListener("input", drawTrap);
+$("#tr-run").addEventListener("click", runTrap);
+
+// Tab 5.2: sin^2 profile
+let lastSin2 = null;
+$("#s2-sym").addEventListener("change", () => {
+  const sym = $("#s2-sym").checked;
+  $("#s2-ad").disabled = sym;
+  if (sym) $("#s2-ad").value = -(Math.abs(parseFloat($("#s2-aa").value) || 4));
+  runSin2();
+});
+function sin2State(r, t) {
+  const { x0, x1, dir, vp, aAcc, aDecAbs, tAcc, tKonst, tDec, T } = r;
+  if (t <= 0) return [x0, 0, 0];
+  if (t < tAcc) {
+    const w = Math.PI / tAcc;
+    const a = aAcc * Math.sin(w * t) ** 2;
+    const v = 0.5 * aAcc * (t - Math.sin(2 * w * t) / (2 * w));
+    const s = 0.5 * aAcc * (0.5 * t * t + (Math.cos(2 * w * t) - 1) / (4 * w * w));
+    return [x0 + dir * s, dir * v, dir * a];
+  }
+  const sAcc = 0.5 * vp * tAcc;
+  if (t < tAcc + tKonst) {
+    const dt = t - tAcc;
+    return [x0 + dir * (sAcc + vp * dt), dir * vp, 0];
+  }
+  if (t < T) {
+    const dt = t - (tAcc + tKonst);
+    const w = Math.PI / tDec;
+    const a = -aDecAbs * Math.sin(w * dt) ** 2;
+    const v = vp - 0.5 * aDecAbs * (dt - Math.sin(2 * w * dt) / (2 * w));
+    const s = sAcc + vp * tKonst + vp * dt - 0.5 * aDecAbs * (0.5 * dt * dt + (Math.cos(2 * w * dt) - 1) / (4 * w * w));
+    return [x0 + dir * s, dir * v, dir * a];
+  }
+  return [x1, 0, 0];
+}
+function runSin2() {
+  const g = id => parseFloat($(`#${id}`).value);
+  const x0 = g("s2-x0") || 0, x1 = g("s2-x1") || 0, vMax = g("s2-v"), aAcc = g("s2-aa");
+  const aDec = $("#s2-sym").checked ? -aAcc : g("s2-ad");
+  if ($("#s2-sym").checked && aAcc > 0) $("#s2-ad").value = -aAcc;
+  if (!(vMax > 0) || !(aAcc > 0) || !(aDec < 0)) {
+    $("#s2-status").innerHTML = `<div class="status status-err">v_max &gt; 0, a_acc_max &gt; 0 und a_dec_max &lt; 0 erforderlich!</div>`;
+    return;
+  }
+  const aDecAbs = Math.abs(aDec), s = Math.abs(x1 - x0), dir = x1 >= x0 ? 1 : -1;
+  const tAccFull = Math.PI * vMax / (2 * aAcc), tDecFull = Math.PI * vMax / (2 * aDecAbs);
+  const sMin = 0.5 * vMax * (tAccFull + tDecFull);
+  let vp, tAcc, tKonst, tDec, fall;
+  if (s >= sMin) {
+    fall = "sin² mit Konstantphase"; vp = vMax; tAcc = tAccFull; tDec = tDecFull; tKonst = (s - sMin) / vMax;
+  } else {
+    fall = "sin² ohne Konstantphase (v_max nicht erreicht)";
+    vp = Math.sqrt((4 * s / Math.PI) * (aAcc * aDecAbs) / (aAcc + aDecAbs));
+    tAcc = Math.PI * vp / (2 * aAcc); tDec = Math.PI * vp / (2 * aDecAbs); tKonst = 0;
+  }
+  const T = tAcc + tKonst + tDec;
+  lastSin2 = { x0, x1, dir, vp, aAcc, aDecAbs, tAcc, tKonst, tDec, T, vMax };
+  $("#s2-status").innerHTML = `<div class="status status-ok">${fall}</div>`;
+  $("#s2-kpis").innerHTML = `
+    <div class="kpi"><div class="kpi-label">Gesamtdauer T</div><div class="kpi-val">${fmt(T, 4)} s</div></div>
+    <div class="kpi"><div class="kpi-label">s_min</div><div class="kpi-val">${fmt(sMin, 4)}</div></div>
+    <div class="kpi"><div class="kpi-label">v_spitze</div><div class="kpi-val">${fmt(dir * vp, 4)}</div></div>
+    <div class="kpi"><div class="kpi-label">t_acc / t_konst / t_dec</div><div class="kpi-val" style="font-size:12.5px;">${fmtClean(tAcc, 3)} / ${fmtClean(tKonst, 3)} / ${fmtClean(tDec, 3)} s</div></div>
+  `;
+  drawSin2();
+}
+function drawSin2() {
+  if (!lastSin2) return;
+  const r = lastSin2;
+  const tCur = ($("#s2-slider").value / 1000) * Math.max(r.T, 0.001);
+  const [x, v, a] = sin2State(r, tCur);
+  $("#s2-scrub-t").textContent = fmt(tCur, 3);
+  $("#s2-scrub-vals").textContent = `x=${fmtClean(x, 3)} | v=${fmtClean(v, 3)} | a=${fmtClean(a, 2)}`;
+  draw3Plots($("#s2-canvas"), 0, Math.max(r.T, 0.1), t => sin2State(r, t), tCur, r.vMax, [r.tAcc, r.tAcc + r.tKonst]);
+}
+["s2-x0", "s2-x1", "s2-v", "s2-aa", "s2-ad"].forEach(id => $(`#${id}`).addEventListener("input", runSin2));
+$("#s2-slider").addEventListener("input", drawSin2);
+$("#s2-run").addEventListener("click", runSin2);
+
+// Tab 5.3: Polynom 5. Ordnung
+let lastPoly5 = null;
+$("#p5-mode").addEventListener("change", () => {
+  const lim = $("#p5-mode").value === "lim";
+  $("#p5-lim-box").style.display = lim ? "grid" : "none";
+  $("#p5-t-box").style.display = lim ? "none" : "block";
+  runPoly5();
+});
+function poly5State(p, t) {
+  const tc = Math.max(0, Math.min(p.T, t));
+  const x = p.a * tc ** 5 + p.b * tc ** 4 + p.c * tc ** 3 + p.x0;
+  const v = 5 * p.a * tc ** 4 + 4 * p.b * tc ** 3 + 3 * p.c * tc ** 2;
+  const a = 20 * p.a * tc ** 3 + 12 * p.b * tc ** 2 + 6 * p.c * tc;
+  return [x, v, a];
+}
+function runPoly5() {
+  const g = id => parseFloat($(`#${id}`).value);
+  const x0 = g("p5-x0") || 0, x1 = g("p5-x1") || 0, dx = x1 - x0, s = Math.abs(dx);
+  let T;
+  if ($("#p5-mode").value === "T") {
+    T = Math.max(0.01, g("p5-T") || 1);
+  } else {
+    const cands = [];
+    const vm = g("p5-v"), am = g("p5-a");
+    if (vm > 0) cands.push((15 / 8) * s / vm);
+    if (am > 0) cands.push(Math.sqrt((10 / Math.sqrt(3)) * s / am));
+    T = cands.length ? Math.max(...cands, 0.01) : 1;
+  }
+  const a = 6 * dx / (T ** 5), b = -15 * dx / (T ** 4), c = 10 * dx / (T ** 3);
+  const vMax = (15 / 8) * s / T, aMax = (10 / Math.sqrt(3)) * s / (T * T);
+  lastPoly5 = { x0, x1, T, a, b, c, vMax, aMax };
+  $("#p5-kpis").innerHTML = `
+    <div class="kpi"><div class="kpi-label">Dauer T</div><div class="kpi-val">${fmt(T, 4)} s</div></div>
+    <div class="kpi"><div class="kpi-label">|v_max|</div><div class="kpi-val">${fmt(vMax, 4)}</div></div>
+    <div class="kpi"><div class="kpi-label">|a_max|</div><div class="kpi-val">${fmt(aMax, 4)}</div></div>
+  `;
+  $("#p5-poly-out").textContent = `x(t) = ${fmt(a, 4)}·t⁵ + (${fmt(b, 4)})·t⁴ + ${fmt(c, 4)}·t³ + ${fmtClean(x0, 4)}`;
+  drawPoly5();
+}
+function drawPoly5() {
+  if (!lastPoly5) return;
+  const p = lastPoly5;
+  const tCur = ($("#p5-slider").value / 1000) * p.T;
+  const [x, v, a] = poly5State(p, tCur);
+  $("#p5-scrub-t").textContent = fmt(tCur, 3);
+  $("#p5-scrub-vals").textContent = `x=${fmtClean(x, 3)} | v=${fmtClean(v, 3)} | a=${fmtClean(a, 2)}`;
+  draw3Plots($("#p5-canvas"), 0, p.T, t => poly5State(p, t), tCur, p.vMax);
+}
+["p5-x0", "p5-x1", "p5-v", "p5-a", "p5-T"].forEach(id => $(`#${id}`).addEventListener("input", runPoly5));
+$("#p5-slider").addEventListener("input", drawPoly5);
+$("#p5-run").addEventListener("click", runPoly5);
+
+// Tab 5.4: Multi-axis sync
+let syncAxes = [
+  { name: "X", x0: 0, x1: 3, v: 1.5, aa: 4, ad: -4 },
+  { name: "Y", x0: 0, x1: 1, v: 1.5, aa: 4, ad: -4 },
+  { name: "Z", x0: 0.5, x1: 1.8, v: 1.2, aa: 3, ad: -3 },
+];
+function renderSyncTable() {
+  const tb = $("#sy-tbody");
+  tb.innerHTML = syncAxes.map((a, i) => `<tr>
+    <td><input data-i="${i}" data-k="name" type="text" value="${escHtml(a.name)}" style="width:60px;"></td>
+    <td><input data-i="${i}" data-k="x0" type="number" step="0.1" value="${a.x0}"></td>
+    <td><input data-i="${i}" data-k="x1" type="number" step="0.1" value="${a.x1}"></td>
+    <td><input data-i="${i}" data-k="v" type="number" step="0.1" value="${a.v}"></td>
+    <td><input data-i="${i}" data-k="aa" type="number" step="0.1" value="${a.aa}"></td>
+    <td><input data-i="${i}" data-k="ad" type="number" step="0.1" value="${a.ad}"></td>
+    <td><button class="btn-sm btn-danger" data-del="${i}">✕</button></td>
+  </tr>`).join("");
+  $$("input", tb).forEach(inp => inp.addEventListener("input", () => {
+    const row = syncAxes[+inp.dataset.i];
+    row[inp.dataset.k] = inp.dataset.k === "name" ? inp.value : (parseFloat(inp.value) || 0);
+  }));
+  $$("button", tb).forEach(btn => btn.addEventListener("click", () => {
+    if (syncAxes.length > 1) syncAxes.splice(+btn.dataset.del, 1);
+    renderSyncTable(); runSync();
+  }));
+}
+$("#sy-add").addEventListener("click", () => {
+  syncAxes.push({ name: `A${syncAxes.length + 1}`, x0: 0, x1: 1, v: 1, aa: 3, ad: -3 });
+  renderSyncTable(); runSync();
+});
+function runSync() {
+  let res;
+  try {
+    res = syncAxes.map(a => ({ ...a, trap: calcTrapez(a.x0, a.x1, a.v, a.aa, a.ad, 0) }));
+  } catch (e) {
+    $("#sy-status").innerHTML = `<div class="status status-err">${escHtml(e.message)}</div>`;
+    return;
+  }
+  const lead = res.reduce((b, c) => c.trap.T > b.trap.T ? c : b, res[0]);
+  const { t0, t1, t2, t3, T } = lead.trap;
+  $("#sy-status").innerHTML = `<div class="status status-ok">Leitachse: <strong>${escHtml(lead.name)}</strong> • T = ${fmt(T, 4)} s • Schaltzeiten: [${[t0, t1, t2, t3].map(x => fmtClean(x, 3)).join(", ")}] s</div>`;
+
+  const synced = res.map(a => {
+    const denom = (t3 - t0) + (t2 - t1);
+    const vs = denom > 0 ? 2 * (a.x1 - a.x0) / denom : 0;
+    const aas = (t1 - t0) > 0 ? vs / (t1 - t0) : 0;
+    const ads = (t3 - t2) > 0 ? -vs / (t3 - t2) : 0;
+    return { name: a.name, vs, aas, ads, isLead: a === lead };
+  });
+  $("#sy-out-table").innerHTML = `<table class="data"><thead><tr><th>Achse</th><th>v_sync</th><th>a_acc</th><th>a_dec</th></tr></thead><tbody>` +
+    synced.map(s => `<tr><td><strong>${escHtml(s.name)}</strong>${s.isLead ? " ★" : ""}</td><td class="mono">${fmt(s.vs, 4)}</td><td class="mono">${fmt(s.aas, 4)}</td><td class="mono">${fmt(s.ads, 4)}</td></tr>`).join("") +
+    `</tbody></table>`;
+
+  // Overlaid v(t) plot
+  const cv = $("#sy-canvas"), ctx = cv.getContext("2d");
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0, 0, W, H);
+  const padL = 56, padR = 20, padT = 24, padB = 28;
+  const pW = W - padL - padR, pH = H - padT - padB;
+  const maxV = Math.max(...synced.map(s => Math.abs(s.vs)), 0.1) * 1.18;
+  const minV = Math.min(...synced.map(s => s.vs), 0) < 0 ? -maxV : -0.08 * maxV;
+  const spanT = Math.max(T, 0.1);
+  const tx = t => padL + (t / spanT) * pW;
+  const ty = v => padT + pH - ((v - minV) / (maxV - minV)) * pH;
+
+  ctx.fillStyle = cssVar("--surface"); ctx.fillRect(padL, padT, pW, pH);
+  ctx.strokeStyle = cssVar("--border"); ctx.strokeRect(padL, padT, pW, pH);
+  ctx.save(); ctx.strokeStyle = cssVar("--border-strong"); ctx.setLineDash([3, 3]);
+  ctx.beginPath(); ctx.moveTo(padL, ty(0)); ctx.lineTo(padL + pW, ty(0)); ctx.stroke();
+  ctx.restore();
+
+  const colors = [cssVar("--accent"), cssVar("--accent-2"), "#d97706", "#7c3aed", "#be123c", "#0284c7"];
+  synced.forEach((s, i) => {
+    const col = colors[i % colors.length];
+    ctx.save(); ctx.strokeStyle = col; ctx.lineWidth = s.isLead ? 3.2 : 2.2;
+    ctx.beginPath();
+    ctx.moveTo(tx(t0), ty(0));
+    ctx.lineTo(tx(t1), ty(s.vs));
+    ctx.lineTo(tx(t2), ty(s.vs));
+    ctx.lineTo(tx(t3), ty(0));
+    ctx.stroke();
+    ctx.fillStyle = col;
+    ctx.font = "bold 11.5px " + cssVar("--font-mono");
+    ctx.fillText(s.name, padL + 10 + i * 54, 16);
+    ctx.restore();
+  });
+  ctx.fillStyle = cssVar("--text-soft"); ctx.font = "10.5px " + cssVar("--font-mono"); ctx.textAlign = "center";
+  [t0, t1, t2, t3].forEach(st => ctx.fillText(`${fmtClean(st, 2)}s`, tx(st), H - 8));
+  ctx.textAlign = "left";
+}
+$("#sy-run").addEventListener("click", runSync);
+
+/* ============================================================================
+ * 11. INITIALIZATION
+ * ============================================================================ */
+runOriEuler();
+runOriCheck();
+runDq();
+runInvTest();
+renderMdhTable();
+renderHomTable();
+runMdh();
+runHom();
+runCos();
+runIk2r();
+runPar();
+runJacobi();
+runTrap();
+runSin2();
+runPoly5();
+renderSyncTable();
+runSync();
+})();
+</script>
+</body>
+</html>
